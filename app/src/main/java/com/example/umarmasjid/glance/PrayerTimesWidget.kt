@@ -29,7 +29,7 @@ class PrayerTimesWidget : GlanceAppWidget() {
 
         provideContent {
             val uiStateFlow = remember(appContext) {
-                val pattern = if (DateFormat.is24HourFormat(appContext)) "HH:mm" else "h:mm"
+                val pattern = if (DateFormat.is24HourFormat(appContext)) "HH:mm" else "h:mm a"
                 val formatter = DateTimeFormatter.ofPattern(pattern)
 
                 dao.observePrayerTime(LocalDate.now()).map { entity ->

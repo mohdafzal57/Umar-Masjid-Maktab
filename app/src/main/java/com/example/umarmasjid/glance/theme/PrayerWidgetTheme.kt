@@ -5,38 +5,33 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.glance.GlanceTheme
 import androidx.glance.material3.ColorProviders
-import com.example.umarmasjid.ui.theme.backgroundDark
-import com.example.umarmasjid.ui.theme.backgroundLight
-import com.example.umarmasjid.ui.theme.onSurfaceDark
-import com.example.umarmasjid.ui.theme.onSurfaceLight
-import com.example.umarmasjid.ui.theme.onSurfaceVariantDark
-import com.example.umarmasjid.ui.theme.onSurfaceVariantLight
-import com.example.umarmasjid.ui.theme.primaryDark
-import com.example.umarmasjid.ui.theme.primaryLight
+import com.example.umarmasjid.ui.theme.*
 
 private val WidgetLightColorScheme = lightColorScheme(
-    primary = primaryLight,
-    background = backgroundLight,
-    surface = backgroundLight,
-    onSurface = onSurfaceLight,
-    onSurfaceVariant = onSurfaceVariantLight
+    primary = Emerald,
+    background = Background,
+    surface = Surface,
+    onSurface = OnSurface,
+    onSurfaceVariant = OnSurfaceVariant
 )
 
 private val WidgetDarkColorScheme = darkColorScheme(
-    primary = primaryDark,
-    background = backgroundDark,
-    surface = backgroundDark,
-    onSurface = onSurfaceDark,
-    onSurfaceVariant = onSurfaceVariantDark
+    primary = EmeraldLight,
+    background = BackgroundDark,
+    surface = SurfaceDark,
+    onSurface = OnSurfaceDark,
+    onSurfaceVariant = OnSurfaceVariantDark
 )
 
-val WidgetColorProviders = ColorProviders(
+internal val WidgetColorProviders = ColorProviders(
     light = WidgetLightColorScheme,
     dark = WidgetDarkColorScheme
 )
 
 @Composable
-fun PrayerWidgetTheme(content: @Composable () -> Unit) {
+fun PrayerWidgetTheme(
+    content: @Composable () -> Unit
+) {
     GlanceTheme(
         colors = WidgetColorProviders,
         content = content

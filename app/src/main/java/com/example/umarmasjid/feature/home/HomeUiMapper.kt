@@ -13,21 +13,12 @@ object HomeUiMapper {
                 feesCollected = "₹${formatAmount(dashboard.stats.feesCollected)}",
                 pendingFees = "₹${formatAmount(dashboard.stats.pendingFees)}",
                 pendingStudentsCount = dashboard.stats.pendingStudentsCount,
-            ),
-            recentStudents = dashboard.recentStudents.map { student ->
-                StudentSummary(
-                    id = student.id,
-                    initials = student.name.initials(),
-                    name = student.name,
-                    feeStatus = if (student.isFeePending) FeeStatus.PENDING else FeeStatus.PAID,
-                )
-            },
-            attendanceTrend = dashboard.attendanceTrend,
+            )
         )
     }
 
     private fun formatAttendanceRate(rate: Float): String =
-        "%.1f%% rate".format(rate * 100f)
+        "%.1f%%".format(rate * 100f)
 
     private fun formatAmount(amount: Double): String =
         when {
@@ -43,7 +34,5 @@ object HomeUiMapper {
 }
 
 data class HomeDashboardUi(
-    val stats: DashboardStats,
-    val recentStudents: List<StudentSummary>,
-    val attendanceTrend: List<AttendancePoint>,
+    val stats: DashboardStats
 )

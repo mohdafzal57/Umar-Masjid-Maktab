@@ -15,9 +15,6 @@ data class HomeUiState(
     val islamicDate: IslamicDate = IslamicDate(),
     val prayerTimes: List<PrayerTime> = emptyList(),
     val stats: DashboardStats = DashboardStats(),
-    val attendanceTrend: List<AttendancePoint> = emptyList(),
-    val attendancePeriod: AttendancePeriod = AttendancePeriod.SEVEN_DAYS,
-    val recentStudents: List<StudentSummary> = emptyList(),
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
     val isLoading: Boolean = false,
     val error: String? = null,
@@ -66,25 +63,3 @@ data class DashboardStats(
     val pendingFees: String = "",
     val pendingStudentsCount: Int = 0,
 )
-
-@Immutable
-data class AttendancePoint(
-    val day: String,
-    val percentage: Float,
-)
-
-@Immutable
-data class StudentSummary(
-    val id: String,
-    val initials: String,
-    val name: String,
-    val feeStatus: FeeStatus,
-)
-
-enum class FeeStatus { PAID, PENDING }
-
-enum class AttendancePeriod(val label: String) {
-    SEVEN_DAYS("7 Days"),
-    THIRTY_DAYS("30 Days"),
-    THREE_MONTHS("3 Months"),
-}

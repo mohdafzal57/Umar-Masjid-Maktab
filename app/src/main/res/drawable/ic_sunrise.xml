@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 7 Short Upper Radial Rays -->
+    <path
+        android:pathData="M12,3.4V4.8M8.3,4.2L8.9,5.5M15.7,4.2L15.1,5.5M5.2,6.5L6.2,7.5M18.8,6.5L17.8,7.5M3.2,10.0L4.5,10.4M20.8,10.0L19.5,10.4"
+        android:strokeColor="#00D92F"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+
+    <!-- Rising Sun Dome with Wavy Cutout Base -->
+    <path
+        android:fillColor="#00D92F"
+        android:pathData="M5.4,13.2A6.6,6.6 0 0,1 18.6,13.2H15.2L12.0,11.2L8.8,13.2H5.4Z" />
+
+    <!-- Peaked Horizon Wave Line -->
+    <path
+        android:pathData="M2.6,15.4H8.6L12.0,13.2L15.4,15.4H21.4"
+        android:strokeColor="#00D92F"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bottom Straight Horizon Line -->
+    <path
+        android:pathData="M2.6,18.4H21.4"
+        android:strokeColor="#00D92F"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+
+</vector>

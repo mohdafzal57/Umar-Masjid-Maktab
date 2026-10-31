@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Thick Rounded Crescent Moon -->
+    <path
+        android:fillColor="#2463D9"
+        android:pathData="M9.6,3.4C5.4,4.5 2.5,8.4 2.8,12.9C3.1,17.9 7.4,21.7 12.4,21.4C16.5,21.1 19.9,18.4 21.0,14.6C21.2,14.0 20.6,13.5 20.0,13.8C18.7,14.5 17.2,14.8 15.6,14.6C11.5,14.1 8.6,10.4 9.1,6.3C9.2,5.4 9.5,4.6 9.9,3.9C10.2,3.4 9.9,3.3 9.6,3.4Z" />
+
+    <!-- Upper-Left Small 4-Point Sparkle -->
+    <path
+        android:fillColor="#2463D9"
+        android:pathData="M14.2,3.8L14.7,5.3L16.2,5.8L14.7,6.3L14.2,7.8L13.7,6.3L12.2,5.8L13.7,5.3Z" />
+
+    <!-- Lower-Right Larger 4-Point Sparkle -->
+    <path
+        android:fillColor="#2463D9"
+        android:pathData="M18.6,6.8L19.3,8.7L21.2,9.4L19.3,10.1L18.6,12.0L17.9,10.1L16.0,9.4L17.9,8.7Z" />
+
+</vector>

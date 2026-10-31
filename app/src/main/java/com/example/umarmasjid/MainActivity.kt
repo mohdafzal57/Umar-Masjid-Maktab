@@ -24,9 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.umarmasjid.app.UmarMasjidRoot
-import com.example.umarmasjid.ui.theme.GradientColors
-import com.example.umarmasjid.ui.theme.UmarMasjidBackground
-import com.example.umarmasjid.ui.theme.UmarMasjidGradientBackground
 import com.example.umarmasjid.ui.theme.UmarMasjidTheme
 import com.example.umarmasjid.util.isSystemInDarkTheme
 import com.google.android.gms.common.api.ResolvableApiException
@@ -80,10 +77,9 @@ class MainActivity : ComponentActivity() {
                     .distinctUntilChanged()
                     .collect { darkTheme ->
                         enableEdgeToEdge(
-                            statusBarStyle = SystemBarStyle.auto(
-                                lightScrim = android.graphics.Color.TRANSPARENT,
-                                darkScrim = android.graphics.Color.TRANSPARENT,
-                            ) { darkTheme },
+                            statusBarStyle = SystemBarStyle.dark(
+                                android.graphics.Color.TRANSPARENT
+                            ),
                             navigationBarStyle = SystemBarStyle.auto(
                                 lightScrim = lightScrim,
                                 darkScrim = darkScrim,
@@ -112,12 +108,10 @@ class MainActivity : ComponentActivity() {
             }
 
             UmarMasjidTheme(themeSettings.darkTheme) {
-                UmarMasjidBackground {
-                    UmarMasjidRoot(
-                        uiState.authState,
-                        uiState.isPasswordRecovery
-                    )
-                }
+                UmarMasjidRoot(
+                    uiState.authState,
+                    uiState.isPasswordRecovery
+                )
             }
         }
     }

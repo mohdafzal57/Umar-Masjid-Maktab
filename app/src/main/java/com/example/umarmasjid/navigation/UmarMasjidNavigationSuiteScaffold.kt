@@ -56,7 +56,7 @@ fun RowScope.UmarMasjidNavigationBarItem(
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = UmarMasjidNavigationDefaults.navigationSelectedItemColor(),
             unselectedIconColor = UmarMasjidNavigationDefaults.navigationContentColor(),
-            selectedTextColor = UmarMasjidNavigationDefaults.navigationSelectedItemColor(),
+            selectedTextColor = UmarMasjidNavigationDefaults.navigationSelectedTextColor(),
             unselectedTextColor = UmarMasjidNavigationDefaults.navigationContentColor(),
             indicatorColor = UmarMasjidNavigationDefaults.navigationIndicatorColor(),
         ),
@@ -176,10 +176,12 @@ fun UmarMasjidNavigationSuiteScaffold(
             ).run(navigationSuiteItems)
         },
         layoutType = if (shouldShowNavigationSuite) layoutType else NavigationSuiteType.None, // 2. Passes down either calculated type or NavigationSuiteType.None
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.background,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationBarContentColor = UmarMasjidNavigationDefaults.navigationContentColor(),
-            navigationRailContainerColor = Color.Transparent,
+            navigationBarContainerColor = MaterialTheme.colorScheme.surface,
+            navigationBarContentColor =
+                UmarMasjidNavigationDefaults.navigationContentColor(),
+            navigationRailContainerColor = MaterialTheme.colorScheme.surface,
         ),
         modifier = modifier,
     ) {

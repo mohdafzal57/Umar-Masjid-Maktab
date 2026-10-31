@@ -6,15 +6,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
@@ -39,44 +43,70 @@ fun PrayerTimesGlanceContent(state: PrayerGlanceUiState) {
         modifier = GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(GlanceTheme.colors.widgetBackground)
+            .background(GlanceTheme.colors.background)
             .cornerRadius(16.dp)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics { contentDescription = accessibilityDescription },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "●",
-            style = monoStyle(GlanceTheme.colors.primary, 7.sp)
+        TimeCell(
+            iconResId = R.drawable.ic_sunrise,
+            label = context.getString(R.string.prayer_sunrise),
+            timeString = state.sunrise
         )
-        Spacer(GlanceModifier.width(5.dp))
-        TimeCell(arrow = "↑", time = state.sunrise)
 
-        Spacer(GlanceModifier.width(8.dp))
-        Text(
-            text = "· · ·",
-            style = monoStyle(GlanceTheme.colors.onSurfaceVariant, 12.sp)
+        Spacer(GlanceModifier.defaultWeight())
+
+        TimeCell(
+            iconResId = R.drawable.ic_maghrib,
+            label = context.getString(R.string.prayer_sunset),
+            timeString = state.sunset
         )
-        Spacer(GlanceModifier.width(8.dp))
-
-        TimeCell(arrow = "↓", time = state.sunset)
     }
 }
 
 @Composable
-private fun TimeCell(arrow: String, time: String) {
+private fun TimeCell(iconResId: Int, label: String, timeString: String) {
+    val parts = timeString.split(" ")
+    val time = parts.getOrNull(0) ?: ""
+    val amPm = parts.getOrNull(1) ?: ""
+
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = arrow,
-            style = monoStyle(GlanceTheme.colors.primary, 14.sp, FontWeight.Bold)
+        Image(
+            provider = ImageProvider(iconResId),
+            contentDescription = null,
+            modifier = GlanceModifier.size(24.dp)
         )
-        Spacer(GlanceModifier.width(3.dp))
-        Text(
-            text = time,
-            maxLines = 1,
-            style = monoStyle(GlanceTheme.colors.onSurface, 16.sp, FontWeight.Bold)
-        )
+        Spacer(GlanceModifier.width(8.dp))
+        Column {
+            Text(
+                text = label,
+                maxLines = 1,
+                style = TextStyle(
+                    color = GlanceTheme.colors.onBackground,
+                    fontSize = 10.sp
+                )
+            )
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = time,
+                    maxLines = 1,
+                    style = monoStyle(GlanceTheme.colors.onBackground, 16.sp, FontWeight.Bold)
+                )
+                if (amPm.isNotEmpty()) {
+                    Spacer(GlanceModifier.width(2.dp))
+                    Text(
+                        text = amPm,
+                        maxLines = 1,
+                        style = TextStyle(
+                            color = GlanceTheme.colors.onBackground,
+                            fontSize = 8.sp,
+                        )
+                    )
+                }
+            }
+        }
     }
 }
 

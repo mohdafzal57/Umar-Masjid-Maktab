@@ -1,19 +1,17 @@
 package com.example.umarmasjid.domain.usecase.home
 
-import com.example.umarmasjid.feature.home.AttendancePeriod
-import com.example.umarmasjid.feature.home.AttendancePoint
 import com.example.umarmasjid.repository.HomeDashboardRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class ObserveHomeDashboardUseCase @Inject constructor(
     private val repository: HomeDashboardRepository,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(period: Flow<AttendancePeriod>): Flow<HomeDashboardData> {
+    operator fun invoke(): Flow<HomeDashboardData> {
         val pendingStudents = repository.getStudentsWithPendingFees()
 
         val stats = combine(
@@ -32,29 +30,9 @@ class ObserveHomeDashboardUseCase @Inject constructor(
             )
         }
 
-        val recentStudents = combine(
-            repository.getRecentStudents(),
-            pendingStudents,
-        ) { recent, pending ->
-            val pendingIds = pending.map { it.id }.toSet()
-            recent.map { student ->
-                StudentSummaryData(
-                    id = student.id,
-                    name = student.name,
-                    isFeePending = student.id in pendingIds,
-                )
-            }
-        }
-
-        val attendanceTrend = period.flatMapLatest { selectedPeriod ->
-            repository.getAttendanceTrend(selectedPeriod)
-        }
-
-        return combine(stats, recentStudents, attendanceTrend) { dashboardStats, students, trend ->
+        return stats.map { dashboardStats ->
             HomeDashboardData(
-                stats = dashboardStats,
-                recentStudents = students,
-                attendanceTrend = trend,
+                stats = dashboardStats
             )
         }
     }
@@ -66,9 +44,7 @@ class ObserveHomeDashboardUseCase @Inject constructor(
 }
 
 data class HomeDashboardData(
-    val stats: HomeDashboardStats,
-    val recentStudents: List<StudentSummaryData>,
-    val attendanceTrend: List<AttendancePoint>,
+    val stats: HomeDashboardStats
 )
 
 data class HomeDashboardStats(

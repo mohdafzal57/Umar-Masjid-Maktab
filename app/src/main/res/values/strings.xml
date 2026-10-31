@@ -16,4 +16,17 @@
     <string name="prayer_maghrib_starts">Maghrib starts</string>
     <string name="prayer_sunset">Sunset</string>
     <string name="cd_prayer_times">Fajr ends at sunrise, %1$s. Maghrib starts at sunset, %2$s.</string>
+
+    <string name="umar_masjid_maktab">Umar Masjid Maktab</string>
+    <string name="islamic_date">Islamic Date</string>
+    <string name="prayer_times">Prayer Times</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="add_student">Add Student</string>
+    <string name="mark_attendance">Mark Attendance</string>
+    <string name="record_fee">Record Fee</string>
+    <string name="view_reports">View Reports</string>
+    <string name="student_overview">Student Overview</string>
+    <string name="total_students">Total Students</string>
+    <string name="present">Present</string>
+    <string name="absent">Absent</string>
 </resources>

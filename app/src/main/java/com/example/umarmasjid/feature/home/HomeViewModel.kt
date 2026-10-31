@@ -25,11 +25,8 @@ class HomeViewModel @Inject constructor(
     private val settings: SystemSettingsPreferences,
 ) : ViewModel() {
 
-    private val attendancePeriod =
-        MutableStateFlow(AttendancePeriod.SEVEN_DAYS)
-
     private val dashboard =
-        observeHomeDashboard(attendancePeriod)
+        observeHomeDashboard()
 
     private val prayer = observeTodayPrayer().map { entity ->
         entity?.let(PrayerTimeUiMapper::map) ?: PrayerResult()
@@ -43,9 +40,8 @@ class HomeViewModel @Inject constructor(
     val state: StateFlow<HomeUiState> = combine(
         settings.settings,
         dashboard,
-        prayer,
-        attendancePeriod,
-    ) { systemSettings, dashboardData, prayerResult, period ->
+        prayer
+    ) { systemSettings, dashboardData, prayerResult ->
         val dashboardUi = HomeUiMapper.mapDashboard(dashboardData)
 
         HomeUiState(
@@ -53,9 +49,6 @@ class HomeViewModel @Inject constructor(
             islamicDate = prayerResult.islamicDate,
             prayerTimes = prayerResult.prayerTimes,
             stats = dashboardUi.stats,
-            recentStudents = dashboardUi.recentStudents,
-            attendanceTrend = dashboardUi.attendanceTrend,
-            attendancePeriod = period,
             isLoading = false,
             error = null,
         )
@@ -68,9 +61,6 @@ class HomeViewModel @Inject constructor(
     fun onAction(action: HomeAction) {
         when (action) {
             HomeAction.ToggleDarkMode -> toggleDarkMode()
-            is HomeAction.SelectAttendancePeriod ->
-                attendancePeriod.update { action.period }
-
             else -> Unit
         }
     }

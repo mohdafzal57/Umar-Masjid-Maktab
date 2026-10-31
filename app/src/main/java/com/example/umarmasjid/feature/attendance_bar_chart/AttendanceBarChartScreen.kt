@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -161,7 +160,7 @@ fun AttendanceBarChart(
     monthName: String,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = com.example.umarmasjid.ui.theme.LocalIsDarkTheme.current
 
     // 1. Adaptive Dark / Light Mode Palette
     val presentColor = if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)

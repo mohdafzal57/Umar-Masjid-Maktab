@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Solid Circular Afternoon Sun (Positioned slightly higher to accommodate lower horizon and shadow) -->
+    <path
+        android:fillColor="#00B7D8"
+        android:pathData="M12,4.4A5.4,5.4 0 1,0 12,15.2A5.4,5.4 0 1,0 12,4.4Z" />
+
+    <!-- 9 Upper & Side Radial Rays (Every 30 degrees from 9:00 through 12:00 to 3:00, plus 4:00 & 8:00) -->
+    <path
+        android:pathData="M12,1.5V2.7M16.15,2.61L15.55,3.65M19.19,5.65L18.15,6.25M20.3,9.8H19.1M19.19,13.95L18.15,13.35M4.81,13.95L5.85,13.35M3.7,9.8H4.9M4.81,5.65L5.85,6.25M7.85,2.61L8.45,3.65"
+        android:strokeColor="#00B7D8"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+
+    <!-- Primary Afternoon Ground Horizon Line Beneath the Descending Sun -->
+    <path
+        android:pathData="M3.5,18.2H20.5"
+        android:strokeColor="#00B7D8"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+
+    <!-- Directional Long Afternoon Shadow Accent (Asymmetric right-shifted line symbolizing lengthening shadow) -->
+    <path
+        android:pathData="M9.0,21.0H19.0"
+        android:strokeColor="#00B7D8"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+
+</vector>

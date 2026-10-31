@@ -1,89 +1,104 @@
 package com.example.umarmasjid.ui.theme
 
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val GreenPrimary = Color(0xFF2E7D57)
-val GreenDark = Color(0xFF1F5C3E)
-val GreenHeader = Color(0xFF2D6A4F)
-val BlueCard = Color(0xFF4A90D9)
-val GreenCard = Color(0xFF27AE60)
-val OrangeCard = Color(0xFFF5A623)
-val RedCard = Color(0xFFE74C3C)
-val BackgroundGray = Color(0xFFF0F4F0)
-val SurfaceWhite = Color(0xFFFFFFFF)
-val TextPrimary = Color(0xFF1A1A1A)
-val TextSecondary = Color(0xFF6B7280)
-val GreenAccent = Color(0xFF27AE60)
+// Brand colors
+internal val Emerald = Color(0xFF06513A)
+internal val EmeraldLight = Color(0xFF86D6B6)
+internal val EmeraldContainer = Color(0xFFE9F3EC)
+internal val OnEmeraldContainer = Color(0xFF135F42)
 
-val primaryLight = GreenPrimary
-val onPrimaryLight = Color(0xFFFFFFFF)
-val primaryContainerLight = GreenHeader
-val onPrimaryContainerLight = Color(0xFFFFFFFF)
-val secondaryLight = GreenCard
-val onSecondaryLight = Color(0xFFFFFFFF)
-val secondaryContainerLight = Color(0xFFDFF5E8)
-val onSecondaryContainerLight = GreenDark
-val tertiaryLight = Color(0xFF704D9D)
-val onTertiaryLight = Color(0xFFFFFFFF)
-val tertiaryContainerLight = Color(0xFFA984D8)
-val onTertiaryContainerLight = Color(0xFF3D1968)
-val errorLight = Color(0xFFBA1A1A)
-val onErrorLight = Color(0xFFFFFFFF)
-val errorContainerLight = Color(0xFFFFDAD6)
-val onErrorContainerLight = Color(0xFF93000A)
-val backgroundLight = BackgroundGray
-val onBackgroundLight = TextPrimary
-val surfaceLight = SurfaceWhite
-val onSurfaceLight = TextPrimary
-val surfaceVariantLight = Color(0xFFD7E5E2)
-val onSurfaceVariantLight = Color(0xFF3C4947)
-val outlineLight = Color(0xFF6C7A77)
-val outlineVariantLight = Color(0xFFBBC9C6)
-val scrimLight = Color(0xFF000000)
-val inverseSurfaceLight = Color(0xFF2B3230)
-val inverseOnSurfaceLight = Color(0xFFECF2F0)
-val inversePrimaryLight = GreenAccent
-val surfaceDimLight = Color(0xFFD5DBD9)
-val surfaceBrightLight = SurfaceWhite
-val surfaceContainerLowestLight = Color(0xFFFFFFFF)
-val surfaceContainerLowLight = Color(0xFFEFF5F3)
-val surfaceContainerLight = Color(0xFFE9EFED)
-val surfaceContainerHighLight = Color(0xFFE3E9E7)
-val surfaceContainerHighestLight = Color(0xFFDEE4E2)
+internal val Sage = Color(0xFF3E6353)
+internal val SageLight = Color(0xFF99C2A7)
+internal val SageContainer = Color(0xFFEFF8F3)
+internal val OnSageContainer = Color(0xFF285C45)
 
-val primaryDark = GreenAccent
-val onPrimaryDark = Color(0xFF002114)
-val primaryContainerDark = GreenDark
-val onPrimaryContainerDark = Color(0xFFFFFFFF)
-val secondaryDark = GreenCard
-val onSecondaryDark = Color(0xFF002114)
-val secondaryContainerDark = Color(0xFF1B4332)
-val onSecondaryContainerDark = Color(0xFFDFF5E8)
-val tertiaryDark = Color(0xFFD9B9FF)
-val onTertiaryDark = Color(0xFF401C6B)
-val tertiaryContainerDark = Color(0xFFA984D8)
-val onTertiaryContainerDark = Color(0xFF3D1968)
-val errorDark = Color(0xFFFFB4AB)
-val onErrorDark = Color(0xFF690005)
-val errorContainerDark = Color(0xFF93000A)
-val onErrorContainerDark = Color(0xFFFFDAD6)
-val backgroundDark = Color(0xFF0E1512)
-val onBackgroundDark = Color(0xFFDEE4E2)
-val surfaceDark = Color(0xFF0E1512)
-val onSurfaceDark = Color(0xFFDEE4E2)
-val surfaceVariantDark = Color(0xFF3C4947)
-val onSurfaceVariantDark = Color(0xFFBBC9C6)
-val outlineDark = Color(0xFF869491)
-val outlineVariantDark = Color(0xFF3C4947)
-val scrimDark = Color(0xFF000000)
-val inverseSurfaceDark = Color(0xFFDEE4E2)
-val inverseOnSurfaceDark = Color(0xFF2B3230)
-val inversePrimaryDark = GreenPrimary
-val surfaceDimDark = Color(0xFF0E1512)
-val surfaceBrightDark = Color(0xFF343A39)
-val surfaceContainerLowestDark = Color(0xFF090F0E)
-val surfaceContainerLowDark = Color(0xFF171D1C)
-val surfaceContainerDark = Color(0xFF1B2120)
-val surfaceContainerHighDark = Color(0xFF252B2A)
-val surfaceContainerHighestDark = Color(0xFF303635)
+internal val WarmSage = Color(0xFF527362)
+internal val WarmSageContainer = Color(0xFFF6F8EE)
+
+// Error colors
+internal val Error = Color(0xFFC94A4A)
+internal val ErrorLight = Color(0xFFFFB4AB)
+internal val ErrorContainer = Color(0xFFFDF0EF)
+internal val OnErrorContainer = Color(0xFF410002)
+
+// Neutral colors
+internal val Background = Color(0xFFFAFBFB)
+internal val Surface = Color(0xFFFAFAF8)
+internal val SurfaceVariant = Color(0xFFE2E6E5)
+
+internal val OnBackground = Color(0xFF171918)
+internal val OnSurface = Color(0xFF171918)
+internal val OnSurfaceVariant = Color(0xFF404944)
+
+internal val Outline = Color(0xFF6F7676)
+internal val OutlineVariant = Color(0xFFE0E2E0)
+
+// Dark theme surfaces
+internal val BackgroundDark = Color(0xFF171918)
+internal val SurfaceDark = Color(0xFF1B211E)
+internal val SurfaceVariantDark = Color(0xFF303633)
+
+internal val OnBackgroundDark = Color(0xFFECEEEC)
+internal val OnSurfaceDark = Color(0xFFECEEEC)
+internal val OnSurfaceVariantDark = Color(0xFFC7CBCC)
+
+internal val OutlineDark = Color(0xFF909B97)
+internal val OutlineVariantDark = Color(0xFF404944)
+
+// Feature-specific colors
+object FeatureColors {
+
+    // Quick actions
+    object AddStudent {
+        val container @Composable get() = if (LocalIsDarkTheme.current) Color(0xFF153320) else Color(0xFFE9F5EA)
+        val content @Composable get() = if (LocalIsDarkTheme.current) Color(0xFF9CF3C1) else Color(0xFF1E5D36)
+    }
+
+    object Attendance {
+        val container @Composable get() = if (LocalIsDarkTheme.current) Color(0xFF15264F) else Color(0xFFEEF3FE)
+        val content @Composable get() = if (LocalIsDarkTheme.current) Color(0xFFAEC6FF) else Color(0xFF2856B7)
+    }
+
+    object RecordFee {
+        val container @Composable get() = if (LocalIsDarkTheme.current) Color(0xFF4A340C) else Color(0xFFFFF7E3)
+        val content @Composable get() = if (LocalIsDarkTheme.current) Color(0xFFFFDB94) else Color(0xFFB18120)
+    }
+
+    object Reports {
+        val container @Composable get() = if (LocalIsDarkTheme.current) Color(0xFF2F154A) else Color(0xFFF6E8FE)
+        val content @Composable get() = if (LocalIsDarkTheme.current) Color(0xFFDCB8FF) else Color(0xFF562886)
+    }
+}
+
+// Semantic colors
+internal object StatusColors {
+
+    object Present {
+        val content = Color(0xFF285C45)
+        val container = Color(0xFFEFF8F3)
+        val indicator = Color(0xFF158741)
+    }
+
+    object Absent {
+        val content = Color(0xFFA44446)
+        val container = Color(0xFFFDF0EF)
+        val indicator = Color(0xFFF26060)
+    }
+
+    object Pending {
+        val content = Color(0xFFC94A4A)
+        val container = Color(0xFFFFE9E7)
+    }
+
+    object Active {
+        val content = Color(0xFF38B151)
+    }
+
+    object Holiday {
+        val content = Color(0xFF6F7676)
+        val container = Color(0xFFECEEEC)
+    }
+}

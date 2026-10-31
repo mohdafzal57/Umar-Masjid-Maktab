@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -82,16 +83,11 @@ fun SettingsScreen(
     onBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    val authState by viewModel.authState.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
+    val darkThemeConfig by viewModel.darkThemeConfig.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
-    LaunchedEffect(authState) {
-        if (authState == AuthState.Unauthenticated) {
-            onBack()
-        }
-    }
+    var showThemeDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
     /***
      * You use it when you need to:
@@ -220,6 +216,19 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
             )
+            
+            SettingsItem(
+                title = "Theme",
+                description = when (darkThemeConfig) {
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM -> "System default"
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT -> "Light"
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK -> "Dark"
+                },
+                icon = androidx.compose.material.icons.Icons.Default.Palette,
+                onClick = { showThemeDialog = true }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             SettingsItem(
                 title = "Version",
@@ -239,6 +248,17 @@ fun SettingsScreen(
                 }
             )
         }
+    }
+
+    if (showThemeDialog) {
+        ThemeSelectionDialog(
+            currentConfig = darkThemeConfig,
+            onDismiss = { showThemeDialog = false },
+            onConfigSelected = {
+                viewModel.setDarkThemeConfig(it)
+                showThemeDialog = false
+            }
+        )
     }
 
     if (importState is ImportUiState.ShowContactPicker) {
@@ -448,4 +468,46 @@ private fun saveDataToFile(context: Context, uri: Uri, content: String) {
     } catch (e: Exception) {
         Toast.makeText(context, "Export failed: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
     }
+}
+
+@Composable
+fun ThemeSelectionDialog(
+    currentConfig: com.example.umarmasjid.core.data.preferences.DarkThemeConfig,
+    onDismiss: () -> Unit,
+    onConfigSelected: (com.example.umarmasjid.core.data.preferences.DarkThemeConfig) -> Unit
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { androidx.compose.material3.Text("Select Theme") },
+        text = {
+            Column {
+                val options = listOf(
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM to "System default",
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT to "Light",
+                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK to "Dark"
+                )
+                options.forEach { (config, title) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onConfigSelected(config) }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.RadioButton(
+                            selected = currentConfig == config,
+                            onClick = { onConfigSelected(config) }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        androidx.compose.material3.Text(title)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                androidx.compose.material3.Text("Cancel")
+            }
+        }
+    )
 }

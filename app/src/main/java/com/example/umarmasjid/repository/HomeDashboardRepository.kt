@@ -4,8 +4,8 @@ import com.example.umarmasjid.data.local_database.dao.AttendanceDao
 import com.example.umarmasjid.data.local_database.dao.PaymentDao
 import com.example.umarmasjid.data.local_database.dao.StudentDao
 import com.example.umarmasjid.data.local_database.model.StudentEntity
-import com.example.umarmasjid.feature.home.AttendancePeriod
-import com.example.umarmasjid.feature.home.AttendancePoint
+import com.example.umarmasjid.domain.model.AttendancePeriod
+import com.example.umarmasjid.domain.model.AttendancePoint
 import com.example.umarmasjid.util.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

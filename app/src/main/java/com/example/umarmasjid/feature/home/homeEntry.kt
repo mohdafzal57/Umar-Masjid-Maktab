@@ -13,6 +13,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             navigateToAttendance = { navigator.navigate(ConnectedRoute.AttendanceRoute) },
             navigateToStudentManagement = { navigator.navigate(ConnectedRoute.StudentRoute) },
             navigateToFeeManagement = { navigator.navigate(ConnectedRoute.PaymentRoute) },
+            navigateToReports = { navigator.navigate(ConnectedRoute.ReportsRoute) },
             navigateToSettings = { navigator.navigate(ConnectedRoute.SettingsRoute) }
         )
     }

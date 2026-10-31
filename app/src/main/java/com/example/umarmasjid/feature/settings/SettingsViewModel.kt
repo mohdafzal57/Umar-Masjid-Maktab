@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,21 +24,29 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val offlineFirstStudentRepository: OfflineFirstStudentRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val systemSettingsPreferences: com.example.umarmasjid.core.data.preferences.SystemSettingsPreferences
 ) : ViewModel() {
-
-    val authState: StateFlow<AuthState> = authRepository.authState
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = AuthState.Initializing
-        )
 
     private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Idle)
     val uiState = _uiState.asStateFlow()
 
     private val _importState = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
     val importState = _importState.asStateFlow()
+
+    val darkThemeConfig = systemSettingsPreferences.settings
+        .map { it.darkThemeConfig }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM
+        )
+
+    fun setDarkThemeConfig(config: com.example.umarmasjid.core.data.preferences.DarkThemeConfig) {
+        viewModelScope.launch {
+            systemSettingsPreferences.setDarkThemeConfig(config)
+        }
+    }
 
     fun logout(){
         viewModelScope.launch {

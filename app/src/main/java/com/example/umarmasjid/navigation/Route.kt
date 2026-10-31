@@ -59,4 +59,7 @@ data object ConnectedRoute: Root {
 
     @Serializable
     data object SettingsRoute : Connected
+
+    @Serializable
+    data object ReportsRoute : Connected
 }

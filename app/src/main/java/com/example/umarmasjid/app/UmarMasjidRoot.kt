@@ -1,5 +1,8 @@
 package com.example.umarmasjid.app
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -123,7 +126,10 @@ fun UmarMasjidRoot(
                         WindowInsets.safeDrawing.only(
                             WindowInsetsSides.Horizontal,
                         ),
-                    )
+                    ),
+                predictivePopTransitionSpec = { _ ->
+                    fadeIn() togetherWith fadeOut()
+                },
             )
         }
     }
