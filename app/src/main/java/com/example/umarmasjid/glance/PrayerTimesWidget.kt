@@ -27,12 +27,14 @@ class PrayerTimesWidget : GlanceAppWidget() {
             PrayerTimesWidgetEntryPoint::class.java
         ).prayerTimesDao()
 
+        val today = LocalDate.now()
+
         provideContent {
-            val uiStateFlow = remember(appContext) {
+            val uiStateFlow = remember(appContext, today) {
                 val pattern = if (DateFormat.is24HourFormat(appContext)) "HH:mm" else "h:mm a"
                 val formatter = DateTimeFormatter.ofPattern(pattern)
 
-                dao.observePrayerTime(LocalDate.now()).map { entity ->
+                dao.observePrayerTime(today).map { entity ->
                     PrayerGlanceUiState(
                         sunrise = entity?.sunrise?.format(formatter) ?: PrayerGlanceUiState.EMPTY_TIME,
                         sunset = entity?.sunset?.format(formatter) ?: PrayerGlanceUiState.EMPTY_TIME
