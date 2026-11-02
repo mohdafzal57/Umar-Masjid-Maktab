@@ -44,7 +44,6 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun PaymentsScreen(
-    popToHome: () -> Unit,
     uiState: PaymentState,
     onPaymentDone: (studentId: String, amount: Double, note: String?) -> Unit,
 ) {

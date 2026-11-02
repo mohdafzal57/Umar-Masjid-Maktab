@@ -15,7 +15,6 @@ fun EntryProviderScope<NavKey>.paymentsEntry(
         val viewModel = hiltViewModel<PaymentsViewModel>()
         val uiState by viewModel.studentsWithPaymentStatus.collectAsStateWithLifecycle()
         PaymentsScreen(
-            popToHome = navigator::goBack,
             uiState = uiState,
             onPaymentDone = viewModel::insertPayment
         )
