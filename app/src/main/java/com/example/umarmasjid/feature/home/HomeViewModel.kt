@@ -25,14 +25,13 @@ class HomeViewModel @Inject constructor(
     private val settings: SystemSettingsPreferences,
 ) : ViewModel() {
 
-    private val dashboard =
-        observeHomeDashboard()
+    private val dashboard = observeHomeDashboard()
 
     private val prayer = observeTodayPrayer().map { entity ->
         entity?.let(PrayerTimeUiMapper::map) ?: PrayerResult()
     }
 
-    /** [Remember]
+    /** Remember !!
      * The combine operator waits for every single flow to produce an initial emission:
      * If three of them emit instantly but one is waiting on a slow network request
      * or database query, combine will wait.
@@ -57,25 +56,6 @@ class HomeViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState(isLoading = true),
     )
-
-    fun onAction(action: HomeAction) {
-        when (action) {
-            HomeAction.ToggleDarkMode -> toggleDarkMode()
-            else -> Unit
-        }
-    }
-
-    private fun toggleDarkMode() {
-        viewModelScope.launch {
-            val newConfig = when (settings.settings.first().darkThemeConfig) {
-                DarkThemeConfig.FOLLOW_SYSTEM -> DarkThemeConfig.LIGHT
-                DarkThemeConfig.LIGHT -> DarkThemeConfig.DARK
-                DarkThemeConfig.DARK -> DarkThemeConfig.FOLLOW_SYSTEM
-            }
-            println("toggleDarkMode: ${newConfig}")
-            settings.setDarkThemeConfig(newConfig)
-        }
-    }
 }
 
 data class PrayerResult(

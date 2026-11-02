@@ -10,11 +10,24 @@ fun EntryProviderScope<NavKey>.homeEntry(
 ) {
     entry<ConnectedRoute.HomeRoute> {
         HomeScreen(
-            navigateToAttendance = { navigator.navigate(ConnectedRoute.AttendanceRoute) },
-            navigateToStudentManagement = { navigator.navigate(ConnectedRoute.StudentRoute) },
-            navigateToFeeManagement = { navigator.navigate(ConnectedRoute.PaymentRoute) },
-            navigateToReports = { navigator.navigate(ConnectedRoute.ReportsRoute) },
-            navigateToSettings = { navigator.navigate(ConnectedRoute.SettingsRoute) }
+            onNavigate = { destination ->
+                when (destination) {
+                    HomeNavigation.Attendance ->
+                        navigator.navigate(ConnectedRoute.AttendanceRoute)
+
+                    HomeNavigation.CreateStudent ->
+                        navigator.navigate(ConnectedRoute.StudentRoute)
+
+                    HomeNavigation.FeeManagement ->
+                        navigator.navigate(ConnectedRoute.PaymentRoute)
+
+                    HomeNavigation.Reports ->
+                        navigator.navigate(ConnectedRoute.ReportsRoute)
+
+                    HomeNavigation.Settings ->
+                        navigator.navigate(ConnectedRoute.SettingsRoute)
+                }
+            }
         )
     }
 }

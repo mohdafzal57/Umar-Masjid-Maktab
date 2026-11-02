@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,134 +29,162 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass
+import androidx.window.core.layout.WindowWidthSizeClass
 
 @Composable
 fun HomeScreen(
-    navigateToAttendance: () -> Unit,
-    navigateToStudentManagement: () -> Unit,
-    navigateToFeeManagement: () -> Unit,
-    navigateToReports: () -> Unit,
-    navigateToSettings: () -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     HomeScreenContent(
         state = state,
-        onAction = { action ->
-            when (action) {
-                is HomeAction.NavigateToAttendance -> navigateToAttendance()
-                is HomeAction.NavigateToStudents -> navigateToStudentManagement()
-                is HomeAction.NavigateToFees -> navigateToFeeManagement()
-                is HomeAction.NavigateToReports -> navigateToReports()
-                is HomeAction.NavigateToStudent -> navigateToStudentManagement()
-                is HomeAction.NavigateToSettings -> navigateToSettings()
-                else -> viewModel.onAction(action)
-            }
-        },
+        onNavigate = onNavigate,
     )
 }
 
 @Composable
 internal fun HomeScreenContent(
     state: HomeUiState,
-    onAction: (HomeAction) -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
 ) {
     val lazyState = rememberLazyListState()
 
-    BoxWithConstraints(
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+
+    val isWideScreen = windowSizeClass.isWidthAtLeastBreakpoint(
+        WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
+    )
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color(0xFF094328))
+            .background(Color(0xFF094328))
     ) {
-        val isWideScreen = maxWidth >= 600.dp
+        HomeTopBar(
+            onSettingsClick = {
+                onNavigate(HomeNavigation.Settings)
+            },
+            modifier = Modifier.statusBarsPadding()
+        )
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            HomeTopBar(
-                onSettingsClick = { onAction(HomeAction.NavigateToSettings) },
-                modifier = Modifier.statusBarsPadding()
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(MaterialTheme.colorScheme.background)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(
+                    RoundedCornerShape(
+                        topStart = 16.dp,
+                        topEnd = 16.dp
+                    )
+                )
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            LazyColumn(
+                state = lazyState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = 16.dp,
+                    bottom = 32.dp
+                ),
             ) {
-                LazyColumn(
-                    state = lazyState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
-                ) {
-                    item {
-                        IslamicDateBannerCard(
-                            islamicDate = state.islamicDate,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
+                item {
+                    IslamicDateBannerCard(
+                        islamicDate = state.islamicDate,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
 
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 20.dp),
-                        ) {
-                            if (isWideScreen) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(20.dp),
-                                    ) {
-                                        PrayerTimesCard(prayerTimes = state.prayerTimes)
-                                        StudentOverviewSection(
-                                            stats = state.stats,
-                                            onViewStudentsClick = { onAction(HomeAction.NavigateToStudents) },
-                                        )
-                                    }
-
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(20.dp),
-                                    ) {
-                                        QuickActionsSection(
-                                            onAddStudentClick = { onAction(HomeAction.NavigateToStudents) },
-                                            onAttendanceClick = { onAction(HomeAction.NavigateToAttendance) },
-                                            onFeesClick = { onAction(HomeAction.NavigateToFees) },
-                                            onReportsClick = { onAction(HomeAction.NavigateToReports) },
-                                        )
-                                    }
-                                }
-                            } else {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp),
+                    ) {
+                        if (isWideScreen) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
                                 Column(
+                                    modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(20.dp),
                                 ) {
-                                    PrayerTimesCard(prayerTimes = state.prayerTimes)
-
-                                        QuickActionsSection(
-                                        onAddStudentClick = { onAction(HomeAction.NavigateToStudents) },
-                                        onAttendanceClick = { onAction(HomeAction.NavigateToAttendance) },
-                                        onFeesClick = { onAction(HomeAction.NavigateToFees) },
-                                        onReportsClick = { onAction(HomeAction.NavigateToReports) },
+                                    PrayerTimesCard(
+                                        prayerTimes = state.prayerTimes
                                     )
 
                                     StudentOverviewSection(
                                         stats = state.stats,
-                                        onViewStudentsClick = { onAction(HomeAction.NavigateToStudents) },
+                                        onViewStudentsClick = {
+                                            onNavigate(HomeNavigation.CreateStudent)
+                                        },
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                                ) {
+                                    QuickActionsSection(
+                                        onAddStudentClick = {
+                                            onNavigate(HomeNavigation.CreateStudent)
+                                        },
+                                        onAttendanceClick = {
+                                            onNavigate(HomeNavigation.Attendance)
+                                        },
+                                        onFeesClick = {
+                                            onNavigate(HomeNavigation.FeeManagement)
+                                        },
+                                        onReportsClick = {
+                                            onNavigate(HomeNavigation.Reports)
+                                        },
                                     )
                                 }
                             }
+                        } else {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(20.dp),
+                            ) {
+                                PrayerTimesCard(
+                                    prayerTimes = state.prayerTimes
+                                )
+
+                                QuickActionsSection(
+                                    onAddStudentClick = {
+                                        onNavigate(HomeNavigation.CreateStudent)
+                                    },
+                                    onAttendanceClick = {
+                                        onNavigate(HomeNavigation.Attendance)
+                                    },
+                                    onFeesClick = {
+                                        onNavigate(HomeNavigation.FeeManagement)
+                                    },
+                                    onReportsClick = {
+                                        onNavigate(HomeNavigation.Reports)
+                                    },
+                                )
+
+                                StudentOverviewSection(
+                                    stats = state.stats,
+                                    onViewStudentsClick = {
+                                        onNavigate(HomeNavigation.CreateStudent)
+                                    },
+                                )
+                            }
                         }
                     }
+                }
 
-                    item {
-                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
-                    }
+                item {
+                    Spacer(
+                        Modifier.windowInsetsBottomHeight(
+                            WindowInsets.safeDrawing
+                        )
+                    )
                 }
             }
         }
     }
 }
-

@@ -1,12 +1,9 @@
 package com.example.umarmasjid.feature.home
 
-sealed interface HomeAction {
-    data object ToggleDarkMode : HomeAction
-
-    data object NavigateToAttendance : HomeAction
-    data object NavigateToStudents : HomeAction
-    data object NavigateToFees : HomeAction
-    data object NavigateToReports : HomeAction
-    data class NavigateToStudent(val studentId: String) : HomeAction
-    data object NavigateToSettings : HomeAction
+sealed interface HomeNavigation {
+    data object Attendance : HomeNavigation
+    data object CreateStudent : HomeNavigation
+    data object FeeManagement : HomeNavigation
+    data object Reports : HomeNavigation
+    data object Settings : HomeNavigation
 }

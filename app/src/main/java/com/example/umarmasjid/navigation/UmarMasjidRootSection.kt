@@ -1,6 +1,9 @@
 package com.example.umarmasjid.navigation
 
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -52,6 +55,9 @@ fun EntryProviderScope<NavKey>.rootSection(
                 sharedTransitionScope = this,
                 onBack = {
                     navigator.goBack()
+                },
+                predictivePopTransitionSpec = { _ ->
+                    fadeIn() togetherWith fadeOut()
                 }
             )
         }
