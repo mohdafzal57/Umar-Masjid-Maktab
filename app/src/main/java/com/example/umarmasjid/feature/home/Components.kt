@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.R
 import com.example.umarmasjid.ui.theme.FeatureColors
+import com.example.umarmasjid.ui.theme.JetBrainsMono
 
 // ─── Top Bar Header Component ──────────────────────────────────────────────────
 
@@ -83,20 +85,21 @@ fun HomeTopBar(
             Image(
                 painter = painterResource(id = R.drawable.umar_masjid_ic_ts),
                 contentDescription = "Umar Masjid Logo",
-                contentScale = ContentScale.Crop, // Scales the image to fill the circle
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(38.dp)                 // 1. First, strictly define the fixed size
-                    .clip(CircleShape)           // 2. Then, clip that fixed area into a circle
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(0.1f))
                     .graphicsLayer(
-                        scaleX = 1.5f, // Increase this value to zoom in on the content
-                        scaleY = 1.5f
+                        scaleX = 1.4f, // Increase this value to zoom in on the content
+                        scaleY = 1.4f
                     )
             )
 
             Text(
                 text = stringResource(R.string.umar_masjid_maktab),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.White,
                 fontSize = 20.sp,
             )
@@ -154,10 +157,8 @@ fun IslamicDateBannerCard(
     isDarkTheme: Boolean = com.example.umarmasjid.ui.theme.LocalIsDarkTheme.current,
 ) {
     val displayHijri = islamicDate.hijriDate
-        .ifBlank { "12 Rabi al-Awwal 1447" }
 
     val displayGregorian = islamicDate.gregorianDate
-        .ifBlank { "6 Oct 2025 • Monday" }
 
     // Exact color palette from your Dark and Light screenshots
     val cardBackgroundColor = if (isDarkTheme) {
@@ -312,7 +313,6 @@ fun IslamicDateBannerCard(
 // ------------------------------------------------------------------------
 @Composable
 fun HairlineSectionHeader(
-    index: String,
     title: String,
     trailingText: String? = null,
     trailingColor: Color = MaterialTheme.colorScheme.primary,
@@ -333,22 +333,22 @@ fun HairlineSectionHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "$index / $title",
+                text = title,
                 color = textColor,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.8.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Bold
             )
 
             if (trailingText != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (showPulseDot) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(trailingColor)
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "Location",
+                            modifier = Modifier.size(14.dp),
+                            tint = trailingColor,
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                     }
@@ -513,7 +513,6 @@ fun PrayerTimesCard(
 
     Column(modifier = modifier.fillMaxWidth()) {
         HairlineSectionHeader(
-            index = "01",
             title = stringResource(R.string.prayer_times).uppercase(),
             trailingText = locationName.uppercase(),
             trailingColor = FeatureColors.AddStudent.content,
@@ -532,16 +531,14 @@ fun QuickActionsSection(
     onAttendanceClick: () -> Unit,
     onFeesClick: () -> Unit,
     onReportsClick: () -> Unit,
-    isWideScreen: Boolean = false,
 ) {
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     Column(modifier = modifier.fillMaxWidth()) {
         HairlineSectionHeader(
-            index = "02",
             title = stringResource(R.string.quick_actions).uppercase(),
-            trailingText = "4 MODULES",
+            trailingText = "",
             trailingColor = MaterialTheme.colorScheme.primary
         )
 
@@ -644,7 +641,7 @@ private fun QuickActionCard(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -678,7 +675,6 @@ fun StudentOverviewSection(
 
     Column(modifier = modifier.fillMaxWidth().clickable { onViewStudentsClick() }) {
         HairlineSectionHeader(
-            index = "03",
             title = "TODAY'S PULSE",
             trailingText = "LIVE SYNC",
             trailingColor = MaterialTheme.colorScheme.onSurfaceVariant

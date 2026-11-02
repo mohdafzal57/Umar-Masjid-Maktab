@@ -78,7 +78,7 @@ internal fun HomeScreenContent(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(MaterialTheme.colorScheme.background)
             ) {
                 LazyColumn(
@@ -124,7 +124,6 @@ internal fun HomeScreenContent(
                                             onAttendanceClick = { onAction(HomeAction.NavigateToAttendance) },
                                             onFeesClick = { onAction(HomeAction.NavigateToFees) },
                                             onReportsClick = { onAction(HomeAction.NavigateToReports) },
-                                            isWideScreen = true,
                                         )
                                     }
                                 }
@@ -139,7 +138,6 @@ internal fun HomeScreenContent(
                                         onAttendanceClick = { onAction(HomeAction.NavigateToAttendance) },
                                         onFeesClick = { onAction(HomeAction.NavigateToFees) },
                                         onReportsClick = { onAction(HomeAction.NavigateToReports) },
-                                        isWideScreen = false,
                                     )
 
                                     StudentOverviewSection(

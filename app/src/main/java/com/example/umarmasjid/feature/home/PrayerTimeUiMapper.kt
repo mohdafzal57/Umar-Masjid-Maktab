@@ -35,19 +35,10 @@ object PrayerTimeUiMapper {
                 )
             },
             islamicDate = IslamicDate(
-                hijriDate = formatHijri(prayer.hijriDate),
-                gregorianDate = formatGregorian(prayer.date),
+                hijriDate = formatHijri(prayer.hijriDate)
             ),
         )
     }
-
-    private fun formatGregorian(date: LocalDate): String =
-        date.format(
-            DateTimeFormatter.ofPattern(
-                "EEEE, MMMM d, yyyy",
-                Locale.ENGLISH,
-            )
-        )
 
     private fun formatHijri(date: String): String = try {
         val parts = date.split("-")
@@ -60,8 +51,8 @@ object PrayerTimeUiMapper {
     }
 
     private val hijriMonths = listOf(
-        "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani",
-        "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban",
+        "Muharram", "Safar", "Rabi I", "Rabi II",
+        "Jumada I", "Jumada II", "Rajab", "Sha'ban",
         "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah",
     )
 }

@@ -27,7 +27,8 @@ data class IslamicDate(
 )
 
 fun getGregorianDate(): String {
-    val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")
+    // "6 Oct 2025 • Monday"
+    val formatter = DateTimeFormatter.ofPattern("d MMM yyyy • EEEE", Locale.ENGLISH)
     return LocalDate.now().format(formatter)
 }
 
