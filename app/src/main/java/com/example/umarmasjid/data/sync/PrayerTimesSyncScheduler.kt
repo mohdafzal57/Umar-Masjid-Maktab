@@ -2,6 +2,7 @@ package com.example.umarmasjid.data.sync
 
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -38,6 +39,24 @@ class PrayerTimesSyncScheduler @Inject constructor(
         workManager.enqueueUniqueWork(
             INITIAL_SYNC,
             ExistingWorkPolicy.KEEP,
+            request
+        )
+    }
+
+    fun forceSync() {
+        val request = OneTimeWorkRequestBuilder<PrayerTimesSyncWorker>()
+            .setInputData(Data.Builder().putBoolean("force", true).build())
+            .setConstraints(constraints())
+            .setBackoffCriteria(
+                BackoffPolicy.EXPONENTIAL,
+                30,
+                TimeUnit.SECONDS
+            )
+            .build()
+
+        workManager.enqueueUniqueWork(
+            INITIAL_SYNC,
+            ExistingWorkPolicy.REPLACE,
             request
         )
     }

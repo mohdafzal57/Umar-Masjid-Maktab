@@ -7,5 +7,5 @@ import java.time.LocalDate
 interface PrayerTimesRepository {
     fun observePrayerTime(date: LocalDate): Flow<PrayerTimesEntity?>
     fun observeMonthlyPrayerTimes(year: Int, month: Int): Flow<List<PrayerTimesEntity>>
-    suspend fun syncCurrentAndNextMonth()
+    suspend fun syncCurrentAndNextMonth(force: Boolean = false)
 }

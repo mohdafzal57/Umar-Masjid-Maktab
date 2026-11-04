@@ -31,7 +31,7 @@ class OfflineFirstPrayerTimesRepository @Inject constructor(
             YearMonth.of(year, month).plusMonths(1).atDay(1)
         )
 
-    override suspend fun syncCurrentAndNextMonth() {
+    override suspend fun syncCurrentAndNextMonth(force: Boolean) {
         val now = LocalDate.now()
 
         val currentMonth = YearMonth.from(now)
@@ -39,7 +39,7 @@ class OfflineFirstPrayerTimesRepository @Inject constructor(
         val endExclusive = currentMonth.plusMonths(2).atDay(1)
         val expected = ChronoUnit.DAYS.between(start, endExclusive).toInt()
 
-        if (local.countTimes(start, endExclusive) == expected) return
+        if (!force && local.countTimes(start, endExclusive) == expected) return
 
         val settings = preferences.settings.first()
 

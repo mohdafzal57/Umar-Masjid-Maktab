@@ -13,10 +13,19 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -94,20 +103,59 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            
+            var showRationale by remember { mutableStateOf(false) }
 
             val permissionLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestMultiplePermissions()
             ) { permissions ->
-                if (permissions.hasLocationPermission()) fetchLocationWhenEnabled()
+                if (permissions.hasLocationPermission()) {
+                    fetchLocationWhenEnabled()
+                } else {
+                    val shouldShow = ActivityCompat.shouldShowRequestPermissionRationale(
+                        this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                        this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                    if (shouldShow) {
+                        showRationale = true
+                    }
+                }
             }
 
             LaunchedEffect(uiState.isLocationInitialized) {
                 if (uiState.isLocationInitialized == false) {
-                    requestLocation(permissionLauncher)
+                    val fineGranted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+            
+                    val coarseGranted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (!fineGranted && !coarseGranted) {
+                        showRationale = true
+                    } else {
+                        fetchLocationWhenEnabled()
+                    }
                 }
             }
 
             UmarMasjidTheme(themeSettings.darkTheme) {
+                if (showRationale) {
+                    LocationRationaleDialog(
+                        onConfirm = {
+                            showRationale = false
+                            requestLocation(permissionLauncher)
+                        },
+                        onDismiss = {
+                            showRationale = false
+                        }
+                    )
+                }
+
                 UmarMasjidRoot(
                     uiState.authState,
                     uiState.isPasswordRecovery
@@ -189,4 +237,27 @@ class MainActivity : ComponentActivity() {
         return this[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 this[Manifest.permission.ACCESS_COARSE_LOCATION] == true
     }
+}
+
+@Composable
+fun LocationRationaleDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.LocationOn, contentDescription = null) },
+        title = { Text("Location Permission") },
+        text = { Text("Umar Masjid needs your location to calculate accurate prayer times for your local area. Please grant the location permission to continue.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Grant")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Skip")
+            }
+        }
+    )
 }

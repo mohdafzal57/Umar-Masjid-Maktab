@@ -2,6 +2,7 @@ package com.example.umarmasjid.data.repository
 
 import com.example.umarmasjid.core.data.location.LocationClient
 import com.example.umarmasjid.core.data.preferences.PrayerSettingsPreferences
+import com.example.umarmasjid.data.sync.PrayerTimesSyncScheduler
 import com.example.umarmasjid.domain.repository.LocationRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -9,7 +10,8 @@ import javax.inject.Singleton
 @Singleton
 class DefaultLocationRepository @Inject constructor(
     private val locationClient: LocationClient,
-    private val preferences: PrayerSettingsPreferences
+    private val preferences: PrayerSettingsPreferences,
+    private val prayerTimesSyncScheduler: PrayerTimesSyncScheduler
 ) : LocationRepository {
 
     override suspend fun fetchAndSaveCurrentLocation(markInitialized: Boolean): Boolean {
@@ -19,6 +21,8 @@ class DefaultLocationRepository @Inject constructor(
         if (markInitialized) {
             preferences.setLocationInitialized(true)
         }
+        
+        prayerTimesSyncScheduler.forceSync()
 
         return true
     }

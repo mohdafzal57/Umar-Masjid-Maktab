@@ -18,7 +18,8 @@ class PrayerTimesSyncWorker @AssistedInject constructor(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = runCatching {
-        repository.syncCurrentAndNextMonth()
+        val force = inputData.getBoolean("force", false)
+        repository.syncCurrentAndNextMonth(force)
         PrayerTimesWidget.refresh(applicationContext)
     }.fold(
         onSuccess = { Result.success() },
