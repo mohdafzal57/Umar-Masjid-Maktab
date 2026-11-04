@@ -95,18 +95,6 @@ fun AddStudentBottomSheet(
         containerColor = colors.surface,
         contentColor = colors.onSurface,
         tonalElevation = 3.dp,
-        dragHandle = {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(36.dp, 4.dp),
-                    shape = RoundedCornerShape(50),
-                    color = colors.onSurfaceVariant.copy(alpha = 0.35f)
-                ) {}
-            }
-        }
     ) {
         Column(
             modifier = Modifier

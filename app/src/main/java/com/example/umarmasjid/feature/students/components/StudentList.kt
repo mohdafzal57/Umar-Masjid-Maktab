@@ -84,7 +84,6 @@ fun StudentsList(
     onDelete: (StudentEntity) -> Unit,
     navigateToPayment: (studentId: String) -> Unit,
     navigateToAttendance: (String) -> Unit,
-    searchQuery: String
 ) {
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(

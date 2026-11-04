@@ -53,12 +53,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,11 +95,11 @@ fun StudentPaymentScreen(
     onEvent: (PaymentEvent) -> Unit,
     onBack: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(SheetValue.Hidden)
     var showAddPaymentSheet by remember { mutableStateOf(false) }
 
     val student = uiState.student
-    val existingPayments = uiState.payments ?: emptyList()
+    val existingPayments = uiState.payments
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -417,7 +419,7 @@ fun PaymentHistoryCard(
     payment: PaymentEntity,
     onDelete: () -> Unit
 ) {
-    val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault())
+    val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy")
     val currencyFormat = NumberFormat.getCurrencyInstance(
         Locale.Builder()
             .setLanguage("en")
@@ -520,7 +522,6 @@ fun AddPaymentBottomSheet(
             topStart = 24.dp,
             topEnd = 24.dp
         ),
-        dragHandle = { BottomSheetDefaults.DragHandle() },
         containerColor = colorScheme.surface,
         tonalElevation = 3.dp
     ) {

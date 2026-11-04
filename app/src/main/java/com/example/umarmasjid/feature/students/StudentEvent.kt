@@ -10,5 +10,4 @@ sealed class StudentEvent {
         val phoneNumber: String
     ) : StudentEvent()
     data class DeleteStudent(val student: StudentEntity) : StudentEvent()
-//    data class SearchStudents(val searchQuery: String) : StudentEvent()
 }

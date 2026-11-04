@@ -48,66 +48,34 @@ fun StudentScreen(
     students: List<StudentEntity>,
     isLoading: Boolean,
     navigateToPayment: (studentId: String) -> Unit,
+    navigateToSearch: () -> Unit,
     onEvent: (StudentEvent) -> Unit,
     navigateToAttendanceBarChart: (String) -> Unit
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var showSheet by remember { mutableStateOf(false) }
     var selectedStudent by remember { mutableStateOf<StudentEntity?>(null) }
-    var showSearchBar by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-
-    val filteredStudents = remember(students, searchQuery) {
-        if (searchQuery.isBlank()) {
-            students
-        } else {
-            students.filter {
-                it.name.contains(searchQuery, ignoreCase = true) ||
-                        it.phoneNumber.contains(searchQuery)
-            }
-        }
-    }
-
-    BackHandler(showSearchBar) {
-        showSearchBar = showSearchBar.not()
-        searchQuery = ""
-    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             StudentTopAppBar(
-                showSearchBar = showSearchBar,
-                onSearchToggle = { showSearchBar = showSearchBar.not(); searchQuery = "" },
-                studentCount = students.size,
-                searchQuery = searchQuery,
-                onSearchQueryChange = { searchQuery = it }
+                onSearchClick = navigateToSearch,
+                studentCount = students.size
             )
         },
         floatingActionButton = {
-            AnimatedVisibility(
-                visible = !showSearchBar,
-                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-            ) {
-                AddStudentFAB(onClick = { showSheet = true })
-            }
+            AddStudentFAB(onClick = { showSheet = true })
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (filteredStudents.isEmpty() && !isLoading) {
-                if (searchQuery.isNotBlank()) {
-                    EmptySearchState(
-                        searchQuery = searchQuery,
-                        onClearSearch = { searchQuery = "" })
-                } else {
-                    EmptyStudentsState(onAddStudent = { showSheet = true })
-                }
+            if (students.isEmpty() && !isLoading) {
+                EmptyStudentsState(onAddStudent = { showSheet = true })
             } else {
                 StudentsList(
                     isLoading = isLoading,
-                    students = filteredStudents,
+                    students = students,
                     onEdit = { student ->
                         showSheet = true
                         selectedStudent = student
@@ -115,7 +83,6 @@ fun StudentScreen(
                     onDelete = { student -> onEvent(StudentEvent.DeleteStudent(student)) },
                     navigateToPayment = navigateToPayment,
                     navigateToAttendance = navigateToAttendanceBarChart,
-                    searchQuery = searchQuery
                 )
             }
         }

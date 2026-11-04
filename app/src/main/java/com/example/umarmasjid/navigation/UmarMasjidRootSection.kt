@@ -14,6 +14,7 @@ import com.example.umarmasjid.feature.attendance_bar_chart.attendanceBarChartEnt
 import com.example.umarmasjid.feature.home.homeEntry
 import com.example.umarmasjid.feature.login.loginEntry
 import com.example.umarmasjid.feature.payments.paymentsEntry
+import com.example.umarmasjid.feature.search.searchEntry
 import com.example.umarmasjid.feature.reset_password.resetPasswordEntry
 import com.example.umarmasjid.feature.reset_password.updatePasswordEntry
 import com.example.umarmasjid.feature.signup.signupEntry
@@ -47,6 +48,7 @@ fun EntryProviderScope<NavKey>.rootSection(
                         paymentsEntry(navigator)
                         studentPaymentEntry(navigator)
                         attendanceBarChartEntry(navigator)
+                        searchEntry(navigator)
                         settingsEntry(navigator)
                         reportsEntry(navigator)
                     }

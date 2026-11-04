@@ -20,6 +20,7 @@ fun EntryProviderScope<NavKey>.studentEntry(navigator: UmarMasjidNavigator) {
             isLoading = uiState.isLoading,
             onEvent = viewModel::onEvent,
             navigateToPayment = { id -> navigator.navigate(ConnectedRoute.StudentPaymentRoute(id)) },
+            navigateToSearch = { navigator.navigate(ConnectedRoute.SearchRoute) },
             navigateToAttendanceBarChart = { id ->
                 navigator.navigate(ConnectedRoute.AttendanceBarChartRoute(id))
             }
