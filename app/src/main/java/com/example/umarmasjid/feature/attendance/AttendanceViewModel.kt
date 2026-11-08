@@ -34,19 +34,33 @@ class AttendanceViewModel @Inject constructor(
 
     fun onAction(action: AttendanceAction) {
         when (action) {
-            is AttendanceAction.MarkAttendance -> toggleAttendance(action.studentAttendance)
+            is AttendanceAction.MarkPresent -> updateStatus(
+                action.student,
+                AttendanceStatus.PRESENT
+            )
+
+            is AttendanceAction.MarkLate -> updateStatus(action.student, AttendanceStatus.LATE)
+            is AttendanceAction.MarkAbsent -> updateStatus(action.student, AttendanceStatus.ABSENT)
+            AttendanceAction.MarkAllPresent -> markAll(AttendanceStatus.PRESENT)
+            AttendanceAction.ResetAll -> markAll(null)
         }
     }
 
-    private fun toggleAttendance(studentAttendance: StudentAttendance) {
+    private fun markAll(status: AttendanceStatus?) {
+
+    }
+
+    private fun updateStatus(student: StudentAttendance, target: AttendanceStatus) {
         viewModelScope.launch {
-            val newStatus = when (studentAttendance.status) {
-                AttendanceStatus.PRESENT -> AttendanceStatus.ABSENT
-                AttendanceStatus.ABSENT -> AttendanceStatus.LATE
-                AttendanceStatus.LATE -> AttendanceStatus.PRESENT
-                null -> AttendanceStatus.PRESENT
-            }
-            offlineFirstAttendanceRepository.markAttendance(studentAttendance.copy(status = newStatus))
+            offlineFirstAttendanceRepository
+                .markAttendance(
+                    StudentAttendance(
+                        studentId = student.studentId,
+                        name = student.name,
+                        status = target
+                    )
+                )
         }
     }
+
 }

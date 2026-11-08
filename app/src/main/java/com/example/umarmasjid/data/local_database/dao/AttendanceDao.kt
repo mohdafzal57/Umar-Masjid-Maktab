@@ -15,11 +15,16 @@ import java.time.LocalDate
 @Dao
 interface AttendanceDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(attendance: AttendanceEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAll(attendances: List<AttendanceEntity>)
+
     @Upsert
-    suspend fun upsertAllAttendances(attendances: List<AttendanceEntity>)
+    suspend fun upsertRemoteAttendances(
+        attendances: List<AttendanceEntity>
+    )
 
     @Update
     suspend fun update(attendance: AttendanceEntity)

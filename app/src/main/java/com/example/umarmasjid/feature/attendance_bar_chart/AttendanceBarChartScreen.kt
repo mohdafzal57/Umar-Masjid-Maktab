@@ -160,12 +160,10 @@ fun AttendanceBarChart(
     monthName: String,
     modifier: Modifier = Modifier
 ) {
-    val isDark = com.example.umarmasjid.ui.theme.LocalIsDarkTheme.current
-
     // 1. Adaptive Dark / Light Mode Palette
-    val presentColor = if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)
-    val lateColor = if (isDark) Color(0xFFFFB74D) else Color(0xFFEF6C00)
-    val absentColor = if (isDark) Color(0xFFE57373) else Color(0xFFC62828)
+    val presentColor = MaterialTheme.colorScheme.primary
+    val lateColor = MaterialTheme.colorScheme.tertiary
+    val absentColor = MaterialTheme.colorScheme.error
     val gridLineColor = MaterialTheme.colorScheme.outlineVariant
     val labelTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)

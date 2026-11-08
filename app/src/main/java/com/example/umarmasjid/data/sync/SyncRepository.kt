@@ -157,7 +157,7 @@ class SyncRepository @Inject constructor(
 
         appDatabase.withTransaction {
             if (validToInsert.isNotEmpty()) {
-                attendanceDao.upsertAllAttendances(validToInsert)
+                attendanceDao.upsertRemoteAttendances(validToInsert)
             }
             if (deleteIds.isNotEmpty()) {
                 attendanceDao.softDeleteAttendances(
@@ -238,7 +238,7 @@ class SyncRepository @Inject constructor(
             val validAttendances = attendances
                 .filter { it.deletedAt == null }
                 .map { it.toEntity() }
-            attendanceDao.upsertAllAttendances(validAttendances)
+            attendanceDao.upsertRemoteAttendances(validAttendances)
 
             val validPayments = payments
                 .filter { it.deletedAt == null }

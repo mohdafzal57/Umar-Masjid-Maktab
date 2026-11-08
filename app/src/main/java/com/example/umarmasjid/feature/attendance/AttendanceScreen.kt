@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,17 +59,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.data.local_database.model.AttendanceStatus
 import com.example.umarmasjid.data.local_database.model.StudentAttendance
 import com.example.umarmasjid.feature.components.TopLevelTopAppBar
+import com.example.umarmasjid.ui.theme.LocalIsDarkTheme
 import com.example.umarmasjid.ui.theme.UmarMasjidTheme
 
 
@@ -142,15 +151,17 @@ fun AttendanceScreen(
                             items = students,
                             key = { it.studentId }
                         ) { studentAttendance ->
-                            ModernStudentAttendanceCard(
+                            SwissStudentAttendanceCard(
                                 student = studentAttendance,
-                                onStatusChange = {
-                                    onEvent(
-                                        AttendanceAction.MarkAttendance(
-                                            studentAttendance
-                                        )
-                                    )
-                                }
+                                onPresentClick = {onEvent(
+                                    AttendanceAction.MarkPresent(studentAttendance)
+                                )},
+                                onLateClick = {onEvent(
+                                    AttendanceAction.MarkLate(studentAttendance)
+                                )},
+                                onAbsentClick = {onEvent(
+                                    AttendanceAction.MarkAbsent(studentAttendance)
+                                )},
                             )
                         }
                     }
@@ -166,224 +177,7 @@ fun AttendanceScreen(
     }
 }
 
-@Composable
-fun AttendanceSummaryCard(
-    presentCount: Int, absentCount: Int, lateCount: Int, totalStudents: Int
-) {
 
-    /*
-     * Attendance percentage is based on students who are
-     * PRESENT or LATE.
-     *
-     * If you want LATE to be counted as absent instead,
-     * change this calculation accordingly.
-     */
-    val attendanceRate = remember(
-        presentCount, lateCount, totalStudents
-    ) {
-        if (totalStudents > 0) {
-            (((presentCount + lateCount).toFloat() / totalStudents) * 100).toInt()
-        } else {
-            0
-        }
-    }
-
-    val gradientColors = remember(attendanceRate) {
-        when {
-            attendanceRate >= 85 -> listOf(
-                Color(0xFF4CAF50), Color(0xFF8BC34A)
-            )
-
-            attendanceRate >= 70 -> listOf(
-                Color(0xFF2196F3), Color(0xFF03A9F4)
-            )
-
-            else -> listOf(
-                Color(0xFFF44336), Color(0xFFFF9800)
-            )
-        }
-    }
-
-    val animatedRate by animateIntAsState(
-        targetValue = attendanceRate, animationSpec = tween(
-            durationMillis = 1500, easing = FastOutSlowInEasing
-        ), label = "RateTicker"
-    )
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            Column(
-                modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-
-                Column {
-
-                    Text(
-                        text = "Today's Attendance",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Text(
-                        text = "Total Enrolled: $totalStudents",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-
-                    CompactStatPill(
-                        count = presentCount,
-                        color = Color(0xFF4CAF50),
-                        icon = Icons.Rounded.CheckCircle
-                    )
-
-                    CompactStatPill(
-                        count = absentCount, color = Color(0xFFF44336), icon = Icons.Rounded.Cancel
-                    )
-
-                    CompactStatPill(
-                        count = lateCount,
-                        color = Color(0xFFFF9800),
-                        icon = Icons.Default.RadioButtonUnchecked
-                    )
-                }
-            }
-
-            CompactArcGauge(
-                percentage = attendanceRate / 100f,
-                colors = gradientColors,
-                modifier = Modifier.size(72.dp),
-                strokeWidth = 8.dp
-            ) {
-                Text(
-                    text = "$animatedRate%",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
-private fun CompactStatPill(
-    count: Int, color: Color, icon: ImageVector
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(16.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.width(4.dp)
-        )
-
-        Text(
-            text = "$count",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-
-@Composable
-private fun CompactArcGauge(
-    percentage: Float,
-    colors: List<Color>,
-    modifier: Modifier = Modifier,
-    strokeWidth: Dp = 8.dp,
-    centerContent: @Composable () -> Unit
-) {
-
-    val animatedSweep by animateFloatAsState(
-        targetValue = 240f * percentage, animationSpec = tween(
-            durationMillis = 1500, easing = FastOutSlowInEasing
-        ), label = "ArcSweep"
-    )
-
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-
-    Box(
-        contentAlignment = Alignment.Center, modifier = modifier
-    ) {
-
-        Canvas(
-            modifier = Modifier.fillMaxSize()
-        ) {
-
-            val strokeWidthPx = strokeWidth.toPx()
-            val sizeOffset = strokeWidthPx / 2
-
-            val arcSize = Size(
-                size.width - strokeWidthPx, size.height - strokeWidthPx
-            )
-
-            drawArc(
-                color = trackColor,
-                startAngle = 150f,
-                sweepAngle = 240f,
-                useCenter = false,
-                topLeft = Offset(
-                    sizeOffset, sizeOffset
-                ),
-                size = arcSize,
-                style = Stroke(
-                    width = strokeWidthPx, cap = StrokeCap.Round
-                )
-            )
-
-            if (animatedSweep > 0f) {
-
-                drawArc(
-                    brush = Brush.sweepGradient(colors),
-                    startAngle = 150f,
-                    sweepAngle = animatedSweep,
-                    useCenter = false,
-                    topLeft = Offset(
-                        sizeOffset, sizeOffset
-                    ),
-                    size = arcSize,
-                    style = Stroke(
-                        width = strokeWidthPx, cap = StrokeCap.Round
-                    )
-                )
-            }
-        }
-
-        centerContent()
-    }
-}
 
 @Composable
 fun EmptyAttendanceState() {
@@ -433,201 +227,225 @@ fun EmptyAttendanceState() {
     }
 }
 
-// ---------- Palette ----------
+internal object WarningColors {
+    val containerLight = Color(0xFFFFF4DF)
+    val contentLight = Color(0xFF85530D)
 
-private object AttendanceColors {
-    val Present = Color(0xFF2E7D32)   // green
-    val Late = Color(0xFFF9A825)   // amber
-    val Absent = Color(0xFFD32F2F)   // red
+    val containerDark = Color(0xFF493719)
+    val contentDark = Color(0xFFFFD28A)
 }
-
-private fun statusColor(status: AttendanceStatus?): Color = when (status) {
-    AttendanceStatus.PRESENT -> AttendanceColors.Present
-    AttendanceStatus.LATE -> AttendanceColors.Late
-    AttendanceStatus.ABSENT -> AttendanceColors.Absent
-    null -> Color(0xFF9E9E9E)
-}
-
-private fun statusIcon(status: AttendanceStatus?): ImageVector = when (status) {
-    AttendanceStatus.PRESENT -> Icons.Default.CheckCircle
-    AttendanceStatus.LATE -> Icons.Default.Schedule
-    AttendanceStatus.ABSENT -> Icons.Default.Cancel
-    null -> Icons.Default.Schedule
-}
-
-private fun statusText(status: AttendanceStatus?): String = when (status) {
-    AttendanceStatus.PRESENT -> "Present"
-    AttendanceStatus.LATE -> "Late"
-    AttendanceStatus.ABSENT -> "Absent"
-    null -> "Not marked"
-}
-
-// ---------- Card ----------
 
 @Composable
-fun ModernStudentAttendanceCard(
-    modifier: Modifier = Modifier,
+fun SwissStudentAttendanceCard(
     student: StudentAttendance,
-    onStatusChange: (AttendanceStatus) -> Unit
+    onPresentClick: () -> Unit,
+    onLateClick: () -> Unit,
+    onAbsentClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val accentColor by animateColorAsState(
-        targetValue = statusColor(student.status),
-        label = "accent_color"
-    )
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = LocalIsDarkTheme.current
+    val isMarked = student.status != null
 
-    Card(
+    val (accentColor, containerColor, contentColor, statusLabel) =
+        when (student.status) {
+            AttendanceStatus.PRESENT -> Quadruple(
+                colorScheme.primary,
+                colorScheme.primaryContainer,
+                colorScheme.onPrimaryContainer,
+                "PRESENT"
+            )
+
+            AttendanceStatus.LATE -> Quadruple(
+                if (isDark) WarningColors.contentDark else WarningColors.contentLight,
+                if (isDark) WarningColors.containerDark else WarningColors.containerLight,
+                if (isDark) WarningColors.contentDark else WarningColors.contentLight,
+                "LATE"
+            )
+
+            AttendanceStatus.ABSENT -> Quadruple(
+                colorScheme.error,
+                colorScheme.errorContainer,
+                colorScheme.onErrorContainer,
+                "ABSENT"
+            )
+
+            null -> Quadruple(
+                colorScheme.outlineVariant,
+                colorScheme.surfaceVariant,
+                colorScheme.onSurfaceVariant,
+                "UNMARKED"
+            )
+        }
+
+    val initials = remember(student.name) {
+        student.name.trim()
+            .split("\\s+".toRegex())
+            .mapNotNull { it.firstOrNull() }
+            .take(2)
+            .joinToString("")
+            .uppercase()
+            .ifEmpty { "?" }
+    }
+
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        shape = MaterialTheme.shapes.large
+        shape = RectangleShape,
+        color = colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (isMarked) accentColor.copy(alpha = 0.35f)
+            else colorScheme.outlineVariant
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
+                .padding(horizontal = 15.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-
             Box(
                 modifier = Modifier
-                    .fillMaxHeight()
                     .width(4.dp)
+                    .height(42.dp)
                     .background(accentColor)
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Spacer(Modifier.width(14.dp))
+
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = RectangleShape,
+                color = if (isMarked) containerColor
+                else colorScheme.surfaceContainerHighest,
+                border = BorderStroke(
+                    1.dp,
+                    if (isMarked) accentColor.copy(alpha = 0.35f)
+                    else colorScheme.outlineVariant
+                )
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Text(
-                            text = student.name.split(" ")
-                                .mapNotNull { it.firstOrNull() }
-                                .take(2)
-                                .joinToString("")
-                                .uppercase()
-                                .ifEmpty { "?" },
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
-                }
-
-                Spacer(Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
+                Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = student.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = statusText(student.status),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = statusColor(student.status)
+                        text = initials,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        color = contentColor
                     )
                 }
+            }
 
-                Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(14.dp))
 
-                AttendanceStatusSelector(
-                    modifier = Modifier,
-                    current = student.status,
-                    onSelect = onStatusChange
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = student.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+                    text = statusLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                    color = accentColor,
+                    letterSpacing = 0.5.sp
+                )
+            }
+
+            Spacer(Modifier.width(10.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                SwissStatusButton(
+                    label = "P",
+                    isSelected = student.status == AttendanceStatus.PRESENT,
+                    activeColor = colorScheme.primaryContainer,
+                    activeContentColor = colorScheme.onPrimaryContainer,
+                    onClick = onPresentClick
+                )
+
+                SwissStatusButton(
+                    label = "L",
+                    isSelected = student.status == AttendanceStatus.LATE,
+                    activeColor = if (isDark) WarningColors.containerDark
+                    else WarningColors.containerLight,
+                    activeContentColor = if (isDark) WarningColors.contentDark
+                    else WarningColors.contentLight,
+                    onClick = onLateClick
+                )
+
+                SwissStatusButton(
+                    label = "A",
+                    isSelected = student.status == AttendanceStatus.ABSENT,
+                    activeColor = colorScheme.errorContainer,
+                    activeContentColor = colorScheme.onErrorContainer,
+                    onClick = onAbsentClick
                 )
             }
         }
     }
 }
 
-// ---------- Standalone 3-button selector ----------
+private data class Quadruple(
+    val first: Color,
+    val second: Color,
+    val third: Color,
+    val fourth: String
+)
 
 @Composable
-fun AttendanceStatusSelector(
+fun SwissStatusButton(
     modifier: Modifier = Modifier,
-    current: AttendanceStatus?,
-    onSelect: (AttendanceStatus) -> Unit
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AttendanceStatusButton(
-            status = AttendanceStatus.PRESENT,
-            selected = current == AttendanceStatus.PRESENT,
-            onClick = { onSelect(AttendanceStatus.PRESENT) }
-        )
-
-        AttendanceStatusButton(
-            status = AttendanceStatus.LATE,
-            selected = current == AttendanceStatus.LATE,
-            onClick = { onSelect(AttendanceStatus.LATE) }
-        )
-
-        AttendanceStatusButton(
-            status = AttendanceStatus.ABSENT,
-            selected = current == AttendanceStatus.ABSENT,
-            onClick = { onSelect(AttendanceStatus.ABSENT) }
-        )
-    }
-}
-
-@Composable
-private fun AttendanceStatusButton(
-    status: AttendanceStatus,
-    selected: Boolean,
+    label: String,
+    isSelected: Boolean,
+    activeColor: Color,
+    activeContentColor: Color,
     onClick: () -> Unit
 ) {
-    val color = statusColor(status)
+    val colorScheme = MaterialTheme.colorScheme
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) color else Color.Transparent,
-        animationSpec = tween(200),
-        label = "${status.name}_background"
+        targetValue = if (isSelected) activeColor else Color.Transparent,
+        label = "status_background"
     )
 
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) color
-        else MaterialTheme.colorScheme.outlineVariant,
-        animationSpec = tween(200),
-        label = "${status.name}_border"
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) activeContentColor
+        else colorScheme.onSurfaceVariant,
+        label = "status_content"
     )
 
-    val iconColor by animateColorAsState(
-        targetValue = if (selected) Color.White else color,
-        animationSpec = tween(200),
-        label = "${status.name}_icon"
-    )
-
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(backgroundColor)
-            .border(
-                width = 1.dp,
-                color = borderColor,
-                shape = CircleShape
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+    Surface(
+        modifier = modifier
+            .size(38.dp),
+        shape = RectangleShape,
+        color = backgroundColor,
+        border = BorderStroke(
+            1.dp,
+            if (isSelected) activeColor
+            else colorScheme.outlineVariant
+        ),
+        onClick = onClick
     ) {
-        Icon(
-            imageVector = statusIcon(status),
-            contentDescription = statusText(status),
-            tint = iconColor,
-            modifier = Modifier.size(20.dp)
-        )
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                color = contentColor
+            )
+        }
     }
 }
 
@@ -639,14 +457,16 @@ private fun AttendanceStatusButton(
 @Composable
 private fun ModernStudentAttendanceCardPreview() {
     UmarMasjidTheme() {
-        ModernStudentAttendanceCard(
+        SwissStudentAttendanceCard(
             modifier = Modifier.padding(16.dp),
             student = StudentAttendance(
                 studentId = "1",
                 name = "Mohd Irfan",
                 status = null
             ),
-            onStatusChange = {}
+            onPresentClick = {},
+            onLateClick = {},
+            onAbsentClick = {},
         )
     }
 }
