@@ -1,5 +1,6 @@
 package com.example.umarmasjid.glance.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.layout.wrapContentSize
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontFamily
@@ -63,7 +65,9 @@ fun PrayerTimesGlanceContent(state: PrayerGlanceUiState) {
                 iconResId = R.drawable.ic_sunrise,
                 label = context.getString(R.string.prayer_sunrise),
                 timeString = state.sunrise,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier
+                    .defaultWeight()
+                    .fillMaxHeight()
             )
 
             // Middle 1.dp hairline divider
@@ -78,85 +82,67 @@ fun PrayerTimesGlanceContent(state: PrayerGlanceUiState) {
                 iconResId = R.drawable.ic_maghrib,
                 label = context.getString(R.string.prayer_sunset),
                 timeString = state.sunset,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier
+                    .defaultWeight()
+                    .fillMaxHeight()
             )
         }
     }
 }
 
 @Composable
-private fun TimeCell(iconResId: Int, label: String, timeString: String, modifier: GlanceModifier = GlanceModifier) {
-    val parts = timeString.split(" ")
-    val time = parts.getOrNull(0) ?: ""
-    val amPm = parts.getOrNull(1) ?: ""
-
-    Row(modifier = modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-        // ArtCraft Square Avatar
-        Box(
-            modifier = GlanceModifier
-                .padding(horizontal = 14.dp)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = GlanceModifier
-                    .size(46.dp)
-                    .background(GlanceTheme.colors.primary)
-                    .padding(1.dp)
-            ) {
-                Box(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .background(GlanceTheme.colors.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        provider = ImageProvider(iconResId),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(24.dp),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimaryContainer)
-                    )
-                }
-            }
-        }
-
-        // Inner Divider
-        Spacer(
-            modifier = GlanceModifier
-                .width(1.dp)
-                .fillMaxHeight()
-                .background(GlanceTheme.colors.outline)
-        )
-
-        // Text Info
+private fun TimeCell(
+    @DrawableRes iconResId: Int,
+    label: String,
+    timeString: String,
+    modifier: GlanceModifier = GlanceModifier
+) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
         Column(
-            modifier = GlanceModifier.padding(horizontal = 16.dp).fillMaxHeight(),
+            modifier = GlanceModifier.wrapContentSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Top: Monospace Sunrise / Sunset with subtle letter spacing
             Text(
-                text = label,
-                maxLines = 1,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                text = label.uppercase().withSubtleLetterSpacing(),
+                style = monoStyle(
+                    color = GlanceTheme.colors.onSurfaceVariant,
+                    size = 12.sp,
+                    weight = FontWeight.Medium
+                ),
+                maxLines = 1
             )
-            Spacer(GlanceModifier.height(4.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = time,
-                    maxLines = 1,
-                    style = monoStyle(GlanceTheme.colors.onSurfaceVariant, 14.sp, FontWeight.Normal)
+
+            Spacer(modifier = GlanceModifier.height(6.dp))
+
+            // Bottom: Icon + Monospace timing matched in size and bounded to label width
+            Row(
+                modifier = GlanceModifier.wrapContentSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    provider = ImageProvider(iconResId),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
+                    modifier = GlanceModifier.size(13.dp) // Locked to 13.sp monospace cap height
                 )
-                if (amPm.isNotEmpty()) {
-                    Spacer(GlanceModifier.width(2.dp))
-                    Text(
-                        text = amPm,
-                        maxLines = 1,
-                        style = monoStyle(GlanceTheme.colors.onSurfaceVariant, 10.sp, FontWeight.Normal)
-                    )
-                }
+
+                Spacer(modifier = GlanceModifier.width(4.dp))
+
+                Text(
+                    text = timeString,
+                    style = monoStyle(
+                        color = GlanceTheme.colors.onSurface,
+                        size = 13.sp,
+                        weight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
             }
         }
     }
@@ -172,3 +158,11 @@ private fun monoStyle(
     fontWeight = weight,
     fontFamily = FontFamily.Monospace
 )
+
+/**
+ * Inserts a Unicode Hair Space (\u200A) between characters.
+ * In Monospace, a full space (" ") is a full character cell wide (too wide),
+ * whereas \u200A adds a subtle kerning boost without breaking the block width.
+ */
+private fun String.withSubtleLetterSpacing(): String =
+    this.toCharArray().joinToString("\u200A")
