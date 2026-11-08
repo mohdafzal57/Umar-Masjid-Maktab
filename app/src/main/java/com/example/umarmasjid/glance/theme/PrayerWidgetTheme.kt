@@ -12,7 +12,11 @@ private val WidgetLightColorScheme = lightColorScheme(
     background = Background,
     surface = Surface,
     onSurface = OnSurface,
-    onSurfaceVariant = OnSurfaceVariant
+    onSurfaceVariant = OnSurfaceVariant,
+    outline = Outline,
+    outlineVariant = OutlineVariant,
+    primaryContainer = EmeraldContainer,
+    onPrimaryContainer = OnEmeraldContainer
 )
 
 private val WidgetDarkColorScheme = darkColorScheme(
@@ -20,7 +24,11 @@ private val WidgetDarkColorScheme = darkColorScheme(
     background = BackgroundDark,
     surface = SurfaceDark,
     onSurface = OnSurfaceDark,
-    onSurfaceVariant = OnSurfaceVariantDark
+    onSurfaceVariant = OnSurfaceVariantDark,
+    outline = OutlineDark,
+    outlineVariant = OutlineVariantDark,
+    primaryContainer = EmeraldContainerDark,
+    onPrimaryContainer = EmeraldLight
 )
 
 internal val WidgetColorProviders = ColorProviders(

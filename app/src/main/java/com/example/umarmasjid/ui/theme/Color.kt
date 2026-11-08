@@ -5,10 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // Brand colors
-internal val Emerald = Color(0xFF06513A)
-internal val EmeraldLight = Color(0xFF86D6B6)
-internal val EmeraldContainer = Color(0xFFE9F3EC)
-internal val OnEmeraldContainer = Color(0xFF135F42)
+internal val Emerald = Color(0xFF247A4D)
+internal val EmeraldLight = Color(0xFF46E895)
+internal val EmeraldContainer = Color(0xFFD0F2DF)
+internal val EmeraldContainerDark = Color(0xFF225C3C)
+internal val OnEmeraldContainer = Color(0xFF04462D)
 
 internal val Sage = Color(0xFF3E6353)
 internal val SageLight = Color(0xFF99C2A7)
@@ -25,28 +26,28 @@ internal val ErrorContainer = Color(0xFFFDF0EF)
 internal val OnErrorContainer = Color(0xFF410002)
 
 // Neutral colors
-internal val Background = Color(0xFFFAFBFB)
-internal val Surface = Color(0xFFFAFAF8)
+internal val Background = Color(0xFFF1F5F3)
+internal val Surface = Color(0xFFFFFFFF)
 internal val SurfaceVariant = Color(0xFFE2E6E5)
 
 internal val OnBackground = Color(0xFF171918)
 internal val OnSurface = Color(0xFF171918)
 internal val OnSurfaceVariant = Color(0xFF404944)
 
-internal val Outline = Color(0xFF6F7676)
-internal val OutlineVariant = Color(0xFFE0E2E0)
+internal val Outline = Color(0xFFDCE2DF)
+internal val OutlineVariant = Color(0xFFDCE2DF) // matching outline for hairlines
 
 // Dark theme surfaces
-internal val BackgroundDark = Color(0xFF171918)
-internal val SurfaceDark = Color(0xFF1B211E)
-internal val SurfaceVariantDark = Color(0xFF303633)
+internal val BackgroundDark = Color(0xFF111412)
+internal val SurfaceDark = Color(0xFF1C221F)
+internal val SurfaceVariantDark = Color(0xFF2A312E)
 
 internal val OnBackgroundDark = Color(0xFFECEEEC)
 internal val OnSurfaceDark = Color(0xFFECEEEC)
 internal val OnSurfaceVariantDark = Color(0xFFC7CBCC)
 
-internal val OutlineDark = Color(0xFF909B97)
-internal val OutlineVariantDark = Color(0xFF404944)
+internal val OutlineDark = Color(0xFF444E48)
+internal val OutlineVariantDark = Color(0xFF444E48) // matching outline for hairlines
 
 // Feature-specific colors
 object FeatureColors {

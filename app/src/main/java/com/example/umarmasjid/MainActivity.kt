@@ -86,9 +86,10 @@ class MainActivity : ComponentActivity() {
                     .distinctUntilChanged()
                     .collect { darkTheme ->
                         enableEdgeToEdge(
-                            statusBarStyle = SystemBarStyle.dark(
-                                android.graphics.Color.TRANSPARENT
-                            ),
+                            statusBarStyle = SystemBarStyle.auto(
+                                lightScrim = android.graphics.Color.TRANSPARENT,
+                                darkScrim = android.graphics.Color.TRANSPARENT,
+                            ) { darkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
                                 lightScrim = lightScrim,
                                 darkScrim = darkScrim,

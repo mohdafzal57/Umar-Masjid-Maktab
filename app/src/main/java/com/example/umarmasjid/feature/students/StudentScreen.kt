@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.example.umarmasjid.data.local_database.model.StudentEntity
 import com.example.umarmasjid.feature.students.components.AddStudentBottomSheet
 import com.example.umarmasjid.feature.students.components.AddStudentFAB
-import com.example.umarmasjid.feature.students.components.EmptySearchState
+
 import com.example.umarmasjid.feature.students.components.EmptyStudentsState
 import com.example.umarmasjid.feature.students.components.StudentTopAppBar
 import com.example.umarmasjid.feature.students.components.StudentsList
