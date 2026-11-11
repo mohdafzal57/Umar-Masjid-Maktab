@@ -135,4 +135,6 @@ dependencies {
 
     // Material 3 theming for Glance widgets (Recommended)
     implementation("androidx.glance:glance-material3:$glanceVersion")
+    implementation("androidx.glance:glance-preview:$glanceVersion")
+    implementation("androidx.glance:glance-appwidget-preview:$glanceVersion")
 }

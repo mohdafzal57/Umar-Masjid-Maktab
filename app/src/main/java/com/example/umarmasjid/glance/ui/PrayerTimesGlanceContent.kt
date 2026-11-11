@@ -2,6 +2,7 @@ package com.example.umarmasjid.glance.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +36,8 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.example.umarmasjid.R
 import com.example.umarmasjid.glance.model.PrayerGlanceUiState
+import androidx.glance.preview.Preview as GlancePreview
+import androidx.glance.preview.ExperimentalGlancePreviewApi
 
 @Composable
 fun PrayerTimesGlanceContent(state: PrayerGlanceUiState) {
@@ -106,44 +109,40 @@ private fun TimeCell(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Top: Monospace Sunrise / Sunset with subtle letter spacing
-            Text(
-                text = label.uppercase().withSubtleLetterSpacing(),
-                style = monoStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    size = 12.sp,
-                    weight = FontWeight.Medium
-                ),
-                maxLines = 1
-            )
-
-            Spacer(modifier = GlanceModifier.height(6.dp))
-
-            // Bottom: Icon + Monospace timing matched in size and bounded to label width
             Row(
                 modifier = GlanceModifier.wrapContentSize(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(
                     provider = ImageProvider(iconResId),
                     contentDescription = null,
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
-                    modifier = GlanceModifier.size(13.dp) // Locked to 13.sp monospace cap height
+                    modifier = GlanceModifier.size(18.dp) // Locked to 13.sp monospace cap height
                 )
 
                 Spacer(modifier = GlanceModifier.width(4.dp))
 
                 Text(
-                    text = timeString,
+                    text = label.uppercase(),
                     style = monoStyle(
-                        color = GlanceTheme.colors.onSurface,
-                        size = 13.sp,
-                        weight = FontWeight.Bold
+                        color = GlanceTheme.colors.onSurfaceVariant,
+                        size = 12.sp,
+                        weight = FontWeight.Medium,
                     ),
                     maxLines = 1
                 )
             }
+
+            Spacer(modifier = GlanceModifier.height(6.dp))
+
+            Text(
+                text = timeString,
+                style = monoStyle(
+                    color = GlanceTheme.colors.onSurface,
+                    size = 18.sp,
+                    weight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
         }
     }
 }
@@ -166,3 +165,21 @@ private fun monoStyle(
  */
 private fun String.withSubtleLetterSpacing(): String =
     this.toCharArray().joinToString("\u200A")
+
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@GlancePreview(
+    widthDp = 250,
+    heightDp = 100
+)
+@Composable
+fun PrayerTimesGlancePreview() {
+    GlanceTheme {
+        PrayerTimesGlanceContent(
+            state = PrayerGlanceUiState(
+                sunrise = "06:32",
+                sunset = "17:28"
+            )
+        )
+    }
+}
