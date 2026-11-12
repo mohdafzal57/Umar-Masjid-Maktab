@@ -114,14 +114,22 @@ interface AttendanceDao {
     SELECT
         (
             CAST(
-                SUM(
-                    CASE
-                        WHEN attendance_status IN ('PRESENT', 'LATE') THEN 1
-                        ELSE 0
+                COUNT(
+                    DISTINCT CASE
+                        WHEN attendance_status IN ('PRESENT', 'LATE')
+                        THEN attendance_date || '|' || student_id
                     END
                 ) AS FLOAT
-            ) * 100
-        ) / NULLIF(COUNT(*), 0)
+            ) * 100.0
+        ) /
+        NULLIF(
+            (
+                SELECT COUNT(*)
+                FROM students
+                WHERE deleted_at IS NULL
+            ) * COUNT(DISTINCT attendance_date),
+            0
+        )
     FROM attendances
     WHERE attendance_date >= :start
       AND attendance_date < :endExclusive

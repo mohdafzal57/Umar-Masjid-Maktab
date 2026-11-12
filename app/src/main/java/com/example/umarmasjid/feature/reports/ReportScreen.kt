@@ -35,6 +35,7 @@ import com.example.umarmasjid.ui.theme.StatusColors
 
 import com.example.umarmasjid.domain.model.AttendancePeriod
 import com.example.umarmasjid.domain.model.AttendancePoint
+import java.util.Locale
 
 // ------------------------------------------------------------------------
 // SCREEN: ReportScreen
@@ -46,7 +47,7 @@ fun ReportScreen(
     viewModel: ReportViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    
+
     ReportScreenContent(
         state = state,
         onNavigateBack = onNavigateBack,
@@ -173,7 +174,7 @@ fun AttendanceTrendChart(
 
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-    
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -316,7 +317,7 @@ fun AttendanceTrendChart(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${(avgRate * 10).roundToInt() / 10f}%",
+                    text = "${"%.1f".format(Locale.US, avgRate)}%",
                     color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 15.sp,
                     fontFamily = FontFamily.Monospace,

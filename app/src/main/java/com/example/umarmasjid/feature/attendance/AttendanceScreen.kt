@@ -149,22 +149,22 @@ fun AttendanceScreen(
                     } else {
                         items(
                             items = students,
-                            key = { it.studentId }
+                            key = { it.studentId },
+                            contentType = { "student_attendance" }
                         ) { studentAttendance ->
                             SwissStudentAttendanceCard(
                                 student = studentAttendance,
-                                onPresentClick = {onEvent(
-                                    AttendanceAction.MarkPresent(studentAttendance)
-                                )},
-                                onLateClick = {onEvent(
-                                    AttendanceAction.MarkLate(studentAttendance)
-                                )},
-                                onAbsentClick = {onEvent(
-                                    AttendanceAction.MarkAbsent(studentAttendance)
-                                )},
+                                onPresentClick = {
+                                    onEvent(AttendanceAction.MarkPresent(studentAttendance))
+                                },
+                                onLateClick = {
+                                    onEvent(AttendanceAction.MarkLate(studentAttendance))
+                                },
+                                onAbsentClick = {
+                                    onEvent(AttendanceAction.MarkAbsent(studentAttendance))
+                                }
                             )
-                        }
-                    }
+                        }                    }
 
                     item {
                         Spacer(
@@ -304,14 +304,14 @@ fun SwissStudentAttendanceCard(
                 .padding(horizontal = 15.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .height(42.dp)
-                    .background(accentColor)
-            )
-
-            Spacer(Modifier.width(14.dp))
+//            Box(
+//                modifier = Modifier
+//                    .width(4.dp)
+//                    .height(42.dp)
+//                    .background(accentColor)
+//            )
+//
+//            Spacer(Modifier.width(14.dp))
 
             Surface(
                 modifier = Modifier.size(44.dp),
@@ -414,16 +414,12 @@ fun SwissStatusButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) activeColor else Color.Transparent,
-        label = "status_background"
-    )
+    val backgroundColor =
+        if (isSelected) activeColor else Color.Transparent
 
-    val contentColor by animateColorAsState(
-        targetValue = if (isSelected) activeContentColor
-        else colorScheme.onSurfaceVariant,
-        label = "status_content"
-    )
+    val contentColor =
+        if (isSelected) activeContentColor
+        else colorScheme.onSurfaceVariant
 
     Surface(
         modifier = modifier

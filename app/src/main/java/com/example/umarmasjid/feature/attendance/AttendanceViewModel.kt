@@ -8,6 +8,7 @@ import com.example.umarmasjid.repository.OfflineFirstAttendanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -19,17 +20,18 @@ class AttendanceViewModel @Inject constructor(
     private val offlineFirstAttendanceRepository: OfflineFirstAttendanceRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<AttendanceUiState> = offlineFirstAttendanceRepository
-        .getStudentsWithAttendance(LocalDate.now())
-        .map {
-            println("students: $it")
-            AttendanceUiState.Success(it)
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = AttendanceUiState.Loading
-        )
+    val uiState: StateFlow<AttendanceUiState> =
+        offlineFirstAttendanceRepository
+            .getStudentsWithAttendance(LocalDate.now())
+            .distinctUntilChanged()
+            .map { students ->
+                AttendanceUiState.Success(students)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = AttendanceUiState.Loading
+            )
 
 
     fun onAction(action: AttendanceAction) {
