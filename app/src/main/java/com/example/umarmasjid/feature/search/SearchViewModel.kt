@@ -2,8 +2,8 @@ package com.example.umarmasjid.feature.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.data.local_database.model.StudentEntity
 import com.example.umarmasjid.repository.OfflineFirstStudentRepository
+import com.example.umarmasjid.feature.students.StudentEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,5 +38,33 @@ class SearchViewModel @Inject constructor(
 
     fun onSearchQueryChange(newQuery: String) {
         _searchQuery.update { newQuery }
+    }
+
+    fun onEvent(event: StudentEvent) {
+        when (event) {
+            is StudentEvent.AddStudent -> {
+                if (event.name.isBlank() || event.phoneNumber.isBlank()) return
+                viewModelScope.launch {
+                    offlineFirstStudentRepository.addStudent(event.name, event.phoneNumber)
+                }
+            }
+            is StudentEvent.UpdateStudent -> {
+                viewModelScope.launch {
+                    offlineFirstStudentRepository.updateStudent(
+                        name = event.name,
+                        phoneNumber = event.phoneNumber,
+                        student = event.student
+                    )
+                }
+            }
+            is StudentEvent.DeleteStudent -> {
+                viewModelScope.launch {
+                    offlineFirstStudentRepository.deleteStudent(
+                        studentId = event.student.id,
+                        timestamp = System.currentTimeMillis()
+                    )
+                }
+            }
+        }
     }
 }

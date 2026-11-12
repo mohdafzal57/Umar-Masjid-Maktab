@@ -20,7 +20,8 @@ fun EntryProviderScope<NavKey>.searchEntry(navigator: UmarMasjidNavigator) {
             searchResults = searchResults,
             onBackClick = { navigator.goBack() },
             navigateToPayment = { id -> navigator.navigate(ConnectedRoute.StudentPaymentRoute(id)) },
-            navigateToAttendance = { id -> navigator.navigate(ConnectedRoute.AttendanceBarChartRoute(id)) }
+            navigateToAttendance = { id -> navigator.navigate(ConnectedRoute.AttendanceBarChartRoute(id)) },
+            onEvent = viewModel::onEvent
         )
     }
 }
