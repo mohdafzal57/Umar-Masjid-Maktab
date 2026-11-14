@@ -16,6 +16,7 @@ fun EntryProviderScope<NavKey>.paymentsEntry(
         val uiState by viewModel.studentsWithPaymentStatus.collectAsStateWithLifecycle()
         PaymentsScreen(
             uiState = uiState,
+            onSearchQueryChange = viewModel::onSearchQueryChange,
             onPaymentDone = viewModel::insertPayment
         )
     }

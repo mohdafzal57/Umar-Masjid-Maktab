@@ -22,6 +22,8 @@ class PaymentsViewModel @Inject constructor(
     private val _studentsWithPaymentStatus = MutableStateFlow(PaymentState())
     val studentsWithPaymentStatus = _studentsWithPaymentStatus.asStateFlow()
 
+    private val _searchQuery = MutableStateFlow("")
+
     /*private val start = DateUtils.getStartOfMonthMillis()
     private val end = DateUtils.getEndOfMonthMillis()*/
 
@@ -32,18 +34,30 @@ class PaymentsViewModel @Inject constructor(
         loadData()
     }
 
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
     private fun loadData() {
         viewModelScope.launch {
             _studentsWithPaymentStatus.update { it.copy(isLoading = true) }
 
             combine(
                 offlineFirstPaymentRepository.getAllStudentsWithPaymentWithinMonth(startOfTheMonth, startOfNextMonth),
-                offlineFirstStudentRepository.getStudentsWhoNotPaid(startOfTheMonth, startOfNextMonth)
-            ) { paid, unpaid ->
-                paid to unpaid
-            }.collect { (paidStudents, unpaidStudents) ->
+                offlineFirstStudentRepository.getStudentsWhoNotPaid(startOfTheMonth, startOfNextMonth),
+                _searchQuery
+            ) { paid, unpaid, query ->
+                val filteredPaid = if (query.isBlank()) paid else paid.filter { 
+                    it.studentName.contains(query, ignoreCase = true)
+                }
+                val filteredUnpaid = if (query.isBlank()) unpaid else unpaid.filter { 
+                    it.name.contains(query, ignoreCase = true)
+                }
+                Triple(filteredPaid, filteredUnpaid, query)
+            }.collect { (paidStudents, unpaidStudents, query) ->
                 _studentsWithPaymentStatus.update {
                     it.copy(
+                        searchQuery = query,
                         paidStudents = paidStudents,
                         unpaidStudents = unpaidStudents,
                         isLoading = false

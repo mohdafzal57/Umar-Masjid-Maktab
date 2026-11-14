@@ -8,14 +8,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,9 +36,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.umarmasjid.feature.components.TopLevelTopAppBar
@@ -45,10 +64,28 @@ import kotlinx.coroutines.launch
 @Composable
 fun PaymentsScreen(
     uiState: PaymentState,
+    onSearchQueryChange: (String) -> Unit,
     onPaymentDone: (studentId: String, amount: Double, note: String?) -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { PaymentStatus.entries.size })
     val coroutineScope = rememberCoroutineScope()
+
+    val density = LocalDensity.current
+    var searchBarHeightPx by remember { mutableFloatStateOf(0f) }
+    var searchBarOffsetPx by remember { mutableFloatStateOf(0f) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val previousOffset = searchBarOffsetPx
+                val newOffset = searchBarOffsetPx + delta
+                searchBarOffsetPx = newOffset.coerceIn(-searchBarHeightPx, 0f)
+                val consumed = searchBarOffsetPx - previousOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -63,7 +100,77 @@ fun PaymentsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .nestedScroll(nestedScrollConnection)
         ) {
+
+            // ✅ Search Bar Container
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(with(density) {
+                        if (searchBarHeightPx > 0f) {
+                            (searchBarHeightPx + searchBarOffsetPx).toDp()
+                        } else {
+                            Dp.Unspecified
+                        }
+                    })
+                    .clipToBounds()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onGloballyPositioned { coordinates ->
+                            if (searchBarHeightPx == 0f) {
+                                searchBarHeightPx = coordinates.size.height.toFloat()
+                            }
+                        }
+                        .offset { IntOffset(0, searchBarOffsetPx.roundToInt()) }
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // ✅ Search Bar
+                    OutlinedTextField(
+                        value = uiState.searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        placeholder = {
+                            Text(
+                                text = "Search student name or roll no...",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Default.Search,
+                                contentDescription = "Search Icon",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        trailingIcon = {
+                            if (uiState.searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { onSearchQueryChange("") }) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Default.Clear,
+                                        contentDescription = "Clear Search",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
 
             // ✅ Tabs
             PrimaryTabRow(
@@ -73,6 +180,11 @@ fun PaymentsScreen(
             ) {
                 PaymentStatus.entries.forEachIndexed { index, status ->
                     val selected = pagerState.currentPage == index
+                    val tabText = if (status == PaymentStatus.PAID) {
+                        "${status.label} (${uiState.paidStudents.size})"
+                    } else {
+                        "${status.label} (${uiState.unpaidStudents.size})"
+                    }
 
                     Tab(
                         selected = selected,
@@ -83,7 +195,7 @@ fun PaymentsScreen(
                         },
                         text = {
                             Text(
-                                text = status.label,
+                                text = tabText,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) {
