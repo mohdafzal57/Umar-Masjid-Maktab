@@ -118,14 +118,13 @@ fun PaidStudentCard(student: StudentWithPayment) {
     ) {
         Row(
             modifier = Modifier
-                .height(74.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .padding(start = 14.dp, end = 14.dp)
-                    .size(46.dp)
+                    .size(44.dp)
                     .background(
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shape = androidx.compose.ui.graphics.RectangleShape
@@ -145,17 +144,10 @@ fun PaidStudentCard(student: StudentWithPayment) {
                 )
             }
 
-            androidx.compose.material3.VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(14.dp))
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = student.studentName,
@@ -189,16 +181,9 @@ fun PaidStudentCard(student: StudentWithPayment) {
                 }
             }
 
-            androidx.compose.material3.VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(10.dp))
 
             Box(
-                modifier = Modifier
-                    .width(80.dp)
-                    .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -237,14 +222,13 @@ fun UnpaidStudentCard(
     ) {
         Row(
             modifier = Modifier
-                .height(74.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .padding(start = 14.dp, end = 14.dp)
-                    .size(46.dp)
+                    .size(44.dp)
                     .background(
                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
                         shape = androidx.compose.ui.graphics.RectangleShape
@@ -264,17 +248,10 @@ fun UnpaidStudentCard(
                 )
             }
 
-            androidx.compose.material3.VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(14.dp))
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = student.name,
@@ -299,16 +276,10 @@ fun UnpaidStudentCard(
                 )
             }
 
-            androidx.compose.material3.VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(10.dp))
 
             Box(
                 modifier = Modifier
-                    .width(80.dp)
-                    .fillMaxHeight()
                     .clickable { showAddPaymentSheet = true },
                 contentAlignment = Alignment.Center
             ) {

@@ -195,7 +195,6 @@ fun ArtCraftStudentItem(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
-            .height(74.dp)
             .clickable(onClick = onRowClick)
             .drawBehind {
                 if (menuExpanded) {
@@ -208,13 +207,14 @@ fun ArtCraftStudentItem(
             }
     ) {
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .padding(start = 14.dp, end = 14.dp)
-                    .size(46.dp)
+                    .size(44.dp)
                     .background(
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shape = RectangleShape
@@ -236,17 +236,10 @@ fun ArtCraftStudentItem(
                 )
             }
 
-            VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(14.dp))
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = student.name,
@@ -277,16 +270,10 @@ fun ArtCraftStudentItem(
                 }
             }
 
-            VerticalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight()
-            )
+            Spacer(Modifier.width(10.dp))
 
             Box(
                 modifier = Modifier
-                    .width(54.dp)
-                    .fillMaxHeight()
                     .clickable { menuExpanded = true },
                 contentAlignment = Alignment.Center
             ) {
