@@ -153,6 +153,7 @@ interface AttendanceDao {
         AND a.attendance_date = :date
         AND a.deleted_at IS NULL
     WHERE s.deleted_at IS NULL
+    ORDER BY s.name COLLATE NOCASE ASC
     """)
     fun getStudentsWithAttendance(
         date: LocalDate

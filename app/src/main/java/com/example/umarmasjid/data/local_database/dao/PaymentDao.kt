@@ -50,6 +50,7 @@ interface PaymentDao {
             AND p.payment_date < :startOfNextMonth
             AND p.deleted_at IS NULL
         WHERE s.deleted_at IS NULL
+        ORDER BY p.payment_date DESC, s.name COLLATE NOCASE ASC
     """)
     fun getAllStudentsWithPayment(
         startOfMonth: LocalDate,
