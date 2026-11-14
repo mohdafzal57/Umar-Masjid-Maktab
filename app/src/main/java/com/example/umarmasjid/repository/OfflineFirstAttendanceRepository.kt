@@ -28,20 +28,19 @@ class OfflineFirstAttendanceRepository @Inject constructor(
         return attendanceDao.getStudentsWithAttendance(date)
     }
 
-    suspend fun markAttendance(studentAttendance: StudentAttendance) {
-        val today = LocalDate.now()
+    suspend fun markAttendance(studentAttendance: StudentAttendance, date: LocalDate = LocalDate.now()) {
         val now = System.currentTimeMillis()
         val status = studentAttendance.status ?: return
 
         appDatabase.withTransaction {
             val existing = attendanceDao.getAttendanceForToday(
                 studentId = studentAttendance.studentId,
-                today = today
+                today = date
             )
 
             if (existing != null) {
                 val updated = existing.copy(
-                    attendanceDate = today,
+                    attendanceDate = date,
                     attendanceStatus = status,
                     updatedAt = now
                 )
@@ -59,7 +58,7 @@ class OfflineFirstAttendanceRepository @Inject constructor(
                 val newRecord = AttendanceEntity(
                     id = recordId,
                     studentId = studentAttendance.studentId,
-                    attendanceDate = today,
+                    attendanceDate = date,
                     attendanceStatus = status,
                     createdAt = now,
                     updatedAt = now

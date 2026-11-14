@@ -132,6 +132,15 @@ fun AttendanceScreen(
                 ) {
 
                     item {
+                        com.example.umarmasjid.feature.attendance.components.AttendanceDateStepper(
+                            currentDate = uiState.date,
+                            onDateChange = { date ->
+                                onEvent(AttendanceAction.ChangeDate(date))
+                            }
+                        )
+                    }
+
+                    item {
                         AttendanceSummaryCard(
                             presentCount = presentCount,
                             absentCount = absentCount,

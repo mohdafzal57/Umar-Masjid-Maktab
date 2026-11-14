@@ -14,18 +14,26 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 
 @HiltViewModel
 class AttendanceViewModel @Inject constructor(
     private val offlineFirstAttendanceRepository: OfflineFirstAttendanceRepository
 ) : ViewModel() {
 
+    private val _currentDate = MutableStateFlow(LocalDate.now())
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<AttendanceUiState> =
-        offlineFirstAttendanceRepository
-            .getStudentsWithAttendance(LocalDate.now())
-            .distinctUntilChanged()
-            .map { students ->
-                AttendanceUiState.Success(students)
+        _currentDate
+            .flatMapLatest { date ->
+                offlineFirstAttendanceRepository
+                    .getStudentsWithAttendance(date)
+                    .distinctUntilChanged()
+                    .map { students ->
+                        AttendanceUiState.Success(students, date)
+                    }
             }
             .stateIn(
                 scope = viewModelScope,
@@ -43,6 +51,7 @@ class AttendanceViewModel @Inject constructor(
 
             is AttendanceAction.MarkLate -> updateStatus(action.student, AttendanceStatus.LATE)
             is AttendanceAction.MarkAbsent -> updateStatus(action.student, AttendanceStatus.ABSENT)
+            is AttendanceAction.ChangeDate -> _currentDate.value = action.date
             AttendanceAction.MarkAllPresent -> markAll(AttendanceStatus.PRESENT)
             AttendanceAction.ResetAll -> markAll(null)
         }
@@ -60,7 +69,8 @@ class AttendanceViewModel @Inject constructor(
                         studentId = student.studentId,
                         name = student.name,
                         status = target
-                    )
+                    ),
+                    _currentDate.value
                 )
         }
     }
