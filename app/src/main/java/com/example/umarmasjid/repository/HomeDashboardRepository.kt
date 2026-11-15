@@ -31,8 +31,8 @@ class HomeDashboardRepository @Inject constructor(
         return studentDao.getStudentCount()
     }
 
-    fun getRecentStudents(): Flow<List<StudentEntity>> =
-        studentDao.getRecentStudents(limit = 5)
+    fun getRecentStudents(limit: Int = 5): Flow<List<StudentEntity>> =
+        studentDao.getRecentStudents(limit = limit)
 
     fun getStudentsWithPendingFees(): Flow<List<StudentEntity>> {
         return studentDao.getStudentsWhoNotPaid(startOfTheMonth, startOfNextMonth)

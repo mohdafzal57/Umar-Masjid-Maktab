@@ -35,7 +35,11 @@ import com.example.umarmasjid.ui.theme.StatusColors
 
 import com.example.umarmasjid.domain.model.AttendancePeriod
 import com.example.umarmasjid.domain.model.AttendancePoint
+import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 // ------------------------------------------------------------------------
 // SCREEN: ReportScreen
@@ -104,6 +108,15 @@ internal fun ReportScreenContent(
             contentPadding = PaddingValues(vertical = 16.dp)
         ) {
             item {
+                ReportKPIDashboard(
+                    totalStudents = state.totalStudents,
+                    todayAttendance = state.todayAttendance,
+                    monthlyFees = state.monthlyFeesCollected,
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
+            }
+
+            item {
                 AttendanceTrendChart(
                     points = state.attendanceTrend,
                     selectedPeriod = state.attendancePeriod,
@@ -148,7 +161,248 @@ internal fun ReportScreenContent(
                     onClick = { /* Handle student click */ }
                 )
             }
+
+            item {
+                val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .background(surfaceVariant)
+                        .clickable { onAction(ReportAction.LoadMoreRecentStudents) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "VIEW MORE",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                }
+                HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+            }
         }
+    }
+}
+
+// ------------------------------------------------------------------------
+// REDESIGNED ReportKPIDashboard (Zero-Gap Hairline Canvas Dashboard)
+// ------------------------------------------------------------------------
+@Composable
+fun ReportKPIDashboard(
+    totalStudents: Int,
+    todayAttendance: Int,
+    monthlyFees: Double,
+    modifier: Modifier = Modifier,
+    sectionIndex: String = "02"
+) {
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        // Top Structural 1dp Hairline
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+
+        // SECTION HEADER ROW
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(surfaceVariant)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "$sectionIndex / KPI TELEMETRY",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 11.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.6.sp
+            )
+        }
+
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+
+        // METRICS ROW (2 Columns)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+        ) {
+            // Left Column: Today's Attendance Gauge (Canvas)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "TODAY'S ATTENDANCE",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.4.sp
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Box(
+                    modifier = Modifier.size(100.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val progress = if (totalStudents > 0) todayAttendance.toFloat() / totalStudents else 0f
+                    
+                    var animationTriggered by remember { mutableStateOf(false) }
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = if (animationTriggered) progress else 0f,
+                        animationSpec = tween(durationMillis = 1000),
+                        label = "AttendanceGauge"
+                    )
+
+                    LaunchedEffect(progress) {
+                        animationTriggered = true
+                    }
+
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val strokeWidth = 8.dp.toPx()
+                        val radius = size.minDimension / 2 - strokeWidth / 2
+
+                        // Draw Background Track
+                        drawArc(
+                            color = trackColor,
+                            startAngle = 135f,
+                            sweepAngle = 270f,
+                            useCenter = false,
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                        )
+
+                        // Draw Progress Arc
+                        drawArc(
+                            color = primaryColor,
+                            startAngle = 135f,
+                            sweepAngle = 270f * animatedProgress,
+                            useCenter = false,
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                        )
+
+                        // Draw Indicator Dot
+                        if (animatedProgress > 0) {
+                            val angleInDegrees = 135f + (270f * animatedProgress)
+                            val angleInRadians = angleInDegrees * PI / 180f
+                            val dotX = center.x + radius * cos(angleInRadians).toFloat()
+                            val dotY = center.y + radius * sin(angleInRadians).toFloat()
+
+                            drawCircle(
+                                color = primaryColor,
+                                radius = strokeWidth * 0.8f,
+                                center = Offset(dotX, dotY)
+                            )
+                        }
+                    }
+                    
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "$todayAttendance",
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = 24.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "/ $totalStudents",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Monospace
+                        )
+                    }
+                }
+            }
+
+            VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
+
+            // Right Column: Monthly Fees Collected
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "MONTHLY FEES",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.4.sp
+                )
+                
+                Spacer(modifier = Modifier.height(32.dp))
+                
+                Text(
+                    text = "₹${"%.2f".format(Locale.US, monthlyFees)}",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 20.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Abstract sparkline/accent line using Canvas
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .height(24.dp)
+                ) {
+                    val path = Path().apply {
+                        moveTo(0f, size.height / 2)
+                        lineTo(size.width * 0.2f, size.height * 0.8f)
+                        lineTo(size.width * 0.4f, size.height * 0.2f)
+                        lineTo(size.width * 0.6f, size.height * 0.6f)
+                        lineTo(size.width * 0.8f, size.height * 0.1f)
+                        lineTo(size.width, size.height / 2)
+                    }
+
+                    drawPath(
+                        path = path,
+                        color = primaryColor.copy(alpha = 0.4f),
+                        style = Stroke(
+                            width = 2.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            join = StrokeJoin.Round
+                        )
+                    )
+
+                    // Draw abstract dot at the end
+                    drawCircle(
+                        color = primaryColor,
+                        radius = 3.dp.toPx(),
+                        center = Offset(size.width, size.height / 2)
+                    )
+                }
+            }
+        }
+
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -642,6 +896,15 @@ fun StudentEntryRow(
                     color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                val formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy")
+                Text(
+                    text = "Enrolled: ${student.enrollmentDate.format(formatter)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 0.5.sp
                 )
             }
 

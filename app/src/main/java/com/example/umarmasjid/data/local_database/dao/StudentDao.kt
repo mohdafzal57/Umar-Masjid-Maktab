@@ -40,7 +40,9 @@ interface StudentDao {
     @Query("SELECT COUNT(*) FROM students WHERE deleted_at IS NULL")
     fun getStudentCount(): Flow<Int>
 
-    @Query("SELECT * FROM students WHERE deleted_at IS NULL ORDER BY enrollment_date DESC LIMIT :limit")
+    // Paging 3 loads students incrementally (e.g., 5 at a time),
+    // fetching the next batch only when needed instead of retrieving all records at once.
+    @Query("SELECT * FROM students WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT :limit")
     fun getRecentStudents(limit: Int = 5): Flow<List<StudentEntity>>
 
     //TODO: i missed updating UPDATED_AT field, probably many other places too.

@@ -19,21 +19,28 @@ class ReportViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val attendancePeriod = MutableStateFlow(AttendancePeriod.SEVEN_DAYS)
+    private val recentStudentsLimit = MutableStateFlow(5)
 
-    private val reportData = observeReportData(attendancePeriod)
+    private val reportData = observeReportData(attendancePeriod, recentStudentsLimit)
 
     val state: StateFlow<ReportUiState> = combine(
         reportData,
-        attendancePeriod
-    ) { data, period ->
+        attendancePeriod,
+        recentStudentsLimit
+    ) { data, period, limit ->
         ReportUiState(
             attendanceTrend = data.attendanceTrend,
             attendancePeriod = period,
+            totalStudents = data.totalStudents,
+            todayAttendance = data.todayAttendance,
+            monthlyFeesCollected = data.monthlyFeesCollected,
+            recentStudentsLimit = limit,
             recentStudents = data.recentStudents.map { student ->
                 StudentSummary(
                     id = student.id,
                     initials = student.name.initials(),
                     name = student.name,
+                    enrollmentDate = student.enrollmentDate,
                     feeStatus = if (student.isFeePending) FeeStatus.PENDING else FeeStatus.PAID
                 )
             },
@@ -48,6 +55,7 @@ class ReportViewModel @Inject constructor(
     fun onAction(action: ReportAction) {
         when (action) {
             is ReportAction.SelectAttendancePeriod -> attendancePeriod.update { action.period }
+            is ReportAction.LoadMoreRecentStudents -> recentStudentsLimit.update { it + 5 }
         }
     }
 
