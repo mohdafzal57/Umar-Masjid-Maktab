@@ -73,34 +73,3 @@ object FeatureColors {
         val content @Composable get() = if (LocalIsDarkTheme.current) Color(0xFFDCB8FF) else Color(0xFF562886)
     }
 }
-
-// Semantic colors
-internal object StatusColors {
-
-    object Present {
-        val content = Color(0xFF285C45)
-        val container = Color(0xFFEFF8F3)
-        val indicator = Color(0xFF158741)
-    }
-
-    object Absent {
-        val content = Color(0xFFA44446)
-        val container = Color(0xFFFDF0EF)
-        val indicator = Color(0xFFF26060)
-    }
-
-    object Pending {
-        val content = Color(0xFFC94A4A)
-        val container = Color(0xFFFFE9E7)
-    }
-
-    object Active {
-        val content = Color(0xFF38B151)
-    }
-
-    object Holiday {
-        val content = Color(0xFF6F7676)
-        val container = Color(0xFFECEEEC)
-    }
-}
-

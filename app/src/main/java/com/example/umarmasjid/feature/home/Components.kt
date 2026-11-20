@@ -60,8 +60,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.R
-import com.example.umarmasjid.ui.theme.FeatureColors
 import com.example.umarmasjid.ui.theme.JetBrainsMono
+
+import com.example.umarmasjid.feature.components.MonospaceSectionHeader
+import com.example.umarmasjid.ui.theme.FeatureColors
 
 // ─── Top Bar Header Component ──────────────────────────────────────────────────
 
@@ -309,65 +311,6 @@ fun IslamicDateBannerCard(
     }
 }
 // ------------------------------------------------------------------------
-// MONOSPACE NUMBERED SECTION HEADER (e.g., "01 / PRAYER TIMES")
-// ------------------------------------------------------------------------
-@Composable
-fun HairlineSectionHeader(
-    title: String,
-    trailingText: String? = null,
-    trailingColor: Color = MaterialTheme.colorScheme.primary,
-    showPulseDot: Boolean = false
-) {
-    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val bgColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        HorizontalDivider(thickness = 1.dp, color = dividerColor)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(bgColor)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                color = textColor,
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.8.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            if (trailingText != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (showPulseDot) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Location",
-                            modifier = Modifier.size(14.dp),
-                            tint = trailingColor,
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                    }
-                    Text(
-                        text = trailingText,
-                        color = trailingColor,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 1.4.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-        }
-        HorizontalDivider(thickness = 1.dp, color = dividerColor)
-    }
-}
-
-// ------------------------------------------------------------------------
 // 5-COLUMN EDGE-TO-EDGE PRAYER TIMES HAIRLINE GRID
 // ------------------------------------------------------------------------
 @Composable
@@ -410,11 +353,11 @@ fun PrayerTimesHairlineGrid(prayers: List<PrayerTime>) {
                                 color = accentColor,
                                 start = androidx.compose.ui.geometry.Offset(0f, 0f),
                                 end = androidx.compose.ui.geometry.Offset(size.width, 0f),
-                                strokeWidth = 3.dp.toPx()
+                                strokeWidth = 1.dp.toPx()
                             )
                         }
                     }
-                    .padding(vertical = 16.dp, horizontal = 4.dp),
+                    .padding(vertical = 16.dp, horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Squircle Badge Icon
@@ -443,8 +386,10 @@ fun PrayerTimesHairlineGrid(prayers: List<PrayerTime>) {
                 Text(
                     text = prayer.name,
                     color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -452,9 +397,11 @@ fun PrayerTimesHairlineGrid(prayers: List<PrayerTime>) {
                 Text(
                     text = prayer.time,
                     color = if (isActive) accentColor else MaterialTheme.colorScheme.onSurface,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
 
@@ -512,10 +459,11 @@ fun PrayerTimesCard(
     val displayPrayers = prayerTimes.ifEmpty { defaultPrayers }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        HairlineSectionHeader(
-            title = stringResource(R.string.prayer_times).uppercase(),
+        MonospaceSectionHeader(
+            title = "PRAYER TIMES",
+            sectionIndex = "01",
             trailingText = locationName.uppercase(),
-            trailingColor = FeatureColors.AddStudent.content,
+            trailingColor = MaterialTheme.colorScheme.primary,
             showPulseDot = true
         )
         PrayerTimesHairlineGrid(prayers = displayPrayers)
@@ -536,10 +484,9 @@ fun QuickActionsSection(
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     Column(modifier = modifier.fillMaxWidth()) {
-        HairlineSectionHeader(
-            title = stringResource(R.string.quick_actions).uppercase(),
-            trailingText = "",
-            trailingColor = MaterialTheme.colorScheme.primary
+        MonospaceSectionHeader(
+            title = "QUICK ACTIONS",
+            sectionIndex = "02"
         )
 
         Column(
@@ -617,13 +564,13 @@ private fun QuickActionCard(
         modifier = modifier
             .fillMaxHeight()
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(44.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(iconBackgroundColor),
             contentAlignment = Alignment.Center
@@ -636,21 +583,29 @@ private fun QuickActionCard(
             )
         }
 
-        Column(verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                lineHeight = 16.sp,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }
@@ -674,8 +629,9 @@ fun StudentOverviewSection(
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     Column(modifier = modifier.fillMaxWidth().clickable { onViewStudentsClick() }) {
-        HairlineSectionHeader(
-            title = "TODAY'S PULSE",
+        MonospaceSectionHeader(
+            title = "STUDENT OVERVIEW",
+            sectionIndex = "03",
             trailingText = "LIVE SYNC",
             trailingColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -694,7 +650,7 @@ fun StudentOverviewSection(
                     title = "STUDENTS",
                     value = totalCount,
                     trailingText = studentDelta,
-                    trailingColor = FeatureColors.AddStudent.content, // Matches Green in the image
+                    trailingColor = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
                 VerticalDivider(thickness = 1.dp, color = dividerColor)
@@ -702,7 +658,7 @@ fun StudentOverviewSection(
                     title = "PRESENT",
                     value = presentRate,
                     trailingText = "ON TIME",
-                    trailingColor = FeatureColors.Attendance.content, // Matches Blue in the image
+                    trailingColor = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
                 VerticalDivider(thickness = 1.dp, color = dividerColor)
@@ -710,7 +666,7 @@ fun StudentOverviewSection(
                     title = "DUES PAID",
                     value = duesPaidRate,
                     trailingText = duesPeriod.uppercase(),
-                    trailingColor = FeatureColors.RecordFee.content, // Matches Amber in the image
+                    trailingColor = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -727,7 +683,7 @@ fun StudentOverviewSection(
                 Text(
                     text = "$presentRate Attendance Marked Today",
                     style = MaterialTheme.typography.bodySmall,
-                    color = FeatureColors.Attendance.content,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -749,7 +705,7 @@ private fun PulseStatColumn(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(horizontal = 10.dp, vertical = 14.dp),
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
@@ -762,32 +718,25 @@ private fun PulseStatColumn(
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontSize = 18.sp, // Scaled down from headlineSmall (24sp)
-                lineHeight = 20.sp, // Tighter line height for wrapped text
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2, // Allows wrapping when data strings are long (e.g. "100.0% rate")
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                // Assign weight(1f, fill=false) so it gives priority to trailingText width
-                modifier = Modifier.weight(1f, fill = false) 
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = trailingText,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                color = trailingColor,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.End
-            )
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontSize = 18.sp, // Scaled down from headlineSmall (24sp)
+            lineHeight = 20.sp, // Tighter line height for wrapped text
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2, // Allows wrapping when data strings are long (e.g. "100.0% rate")
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = trailingText,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            color = trailingColor,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }

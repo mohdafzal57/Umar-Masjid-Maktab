@@ -156,6 +156,12 @@ fun AttendanceScreen(
                         }
 
                     } else {
+                        item {
+                            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                                title = "STUDENT ATTENDANCE",
+                                sectionIndex = "03"
+                            )
+                        }
                         items(
                             items = students,
                             key = { it.studentId },
@@ -310,44 +316,49 @@ fun SwissStudentAttendanceCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 14.dp),
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
-//            Box(
-//                modifier = Modifier
-//                    .width(4.dp)
-//                    .height(42.dp)
-//                    .background(accentColor)
-//            )
-//
-//            Spacer(Modifier.width(14.dp))
-
-            Surface(
-                modifier = Modifier.size(44.dp),
-                shape = RectangleShape,
-                color = if (isMarked) containerColor
-                else colorScheme.surfaceContainerHighest,
-                border = BorderStroke(
-                    1.dp,
-                    if (isMarked) accentColor.copy(alpha = 0.35f)
-                    else colorScheme.outlineVariant
-                )
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = initials,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        color = contentColor
+                Surface(
+                    modifier = Modifier.size(34.dp),
+                    shape = RectangleShape,
+                    color = if (isMarked) containerColor
+                    else colorScheme.surfaceContainerHighest,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isMarked) accentColor.copy(alpha = 0.35f)
+                        else colorScheme.outlineVariant
                     )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = initials,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            color = contentColor
+                        )
+                    }
                 }
             }
 
-            Spacer(Modifier.width(14.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = colorScheme.outlineVariant.copy(alpha = 0.5f),
+                modifier = Modifier.fillMaxHeight()
+            )
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = student.name,
@@ -370,36 +381,46 @@ fun SwissStudentAttendanceCard(
                 )
             }
 
-            Spacer(Modifier.width(10.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = colorScheme.outlineVariant.copy(alpha = 0.5f),
+                modifier = Modifier.fillMaxHeight()
+            )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                contentAlignment = Alignment.CenterEnd
             ) {
-                SwissStatusButton(
-                    label = "P",
-                    isSelected = student.status == AttendanceStatus.PRESENT,
-                    activeColor = colorScheme.primaryContainer,
-                    activeContentColor = colorScheme.onPrimaryContainer,
-                    onClick = onPresentClick
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    SwissStatusButton(
+                        label = "P",
+                        isSelected = student.status == AttendanceStatus.PRESENT,
+                        activeColor = colorScheme.primaryContainer,
+                        activeContentColor = colorScheme.onPrimaryContainer,
+                        onClick = onPresentClick
+                    )
 
-                SwissStatusButton(
-                    label = "L",
-                    isSelected = student.status == AttendanceStatus.LATE,
-                    activeColor = if (isDark) WarningColors.containerDark
-                    else WarningColors.containerLight,
-                    activeContentColor = if (isDark) WarningColors.contentDark
-                    else WarningColors.contentLight,
-                    onClick = onLateClick
-                )
+                    SwissStatusButton(
+                        label = "L",
+                        isSelected = student.status == AttendanceStatus.LATE,
+                        activeColor = if (isDark) WarningColors.containerDark
+                        else WarningColors.containerLight,
+                        activeContentColor = if (isDark) WarningColors.contentDark
+                        else WarningColors.contentLight,
+                        onClick = onLateClick
+                    )
 
-                SwissStatusButton(
-                    label = "A",
-                    isSelected = student.status == AttendanceStatus.ABSENT,
-                    activeColor = colorScheme.errorContainer,
-                    activeContentColor = colorScheme.onErrorContainer,
-                    onClick = onAbsentClick
-                )
+                    SwissStatusButton(
+                        label = "A",
+                        isSelected = student.status == AttendanceStatus.ABSENT,
+                        activeColor = colorScheme.errorContainer,
+                        activeContentColor = colorScheme.onErrorContainer,
+                        onClick = onAbsentClick
+                    )
+                }
             }
         }
     }

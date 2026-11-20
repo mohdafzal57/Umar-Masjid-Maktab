@@ -886,11 +886,12 @@ fun ArtCraftPaymentTopBar(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Payments",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        text = "PAYMENTS",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 16.sp,
+                        letterSpacing = 1.5.sp,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )

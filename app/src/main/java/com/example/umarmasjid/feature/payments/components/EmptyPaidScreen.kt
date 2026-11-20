@@ -70,6 +70,12 @@ fun PaidStudentsPage(students: List<StudentWithPayment>, isLoading: Boolean) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                    title = "PAID STUDENTS",
+                    sectionIndex = "01"
+                )
+            }
             items(students) { student ->
                 PaidStudentCard(student = student)
             }
@@ -96,6 +102,12 @@ fun UnpaidStudentsPage(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                    title = "UNPAID STUDENTS",
+                    sectionIndex = "02"
+                )
+            }
             items(students) { student ->
                 UnpaidStudentCard(
                     student = student,

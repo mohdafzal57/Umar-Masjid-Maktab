@@ -188,6 +188,12 @@ fun SearchScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item {
+                    com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                        title = "SEARCH RESULTS",
+                        sectionIndex = "01"
+                    )
+                }
                 items(
                     items = searchResults,
                     key = { it.id }

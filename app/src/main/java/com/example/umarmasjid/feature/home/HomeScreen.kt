@@ -19,14 +19,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
@@ -84,22 +88,36 @@ internal fun HomeScreenContent(
             LazyColumn(
                 state = lazyState,
                 modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 contentPadding = PaddingValues(
                     top = 16.dp,
                     bottom = 32.dp
                 ),
             ) {
-                item {
-                    IslamicDateBannerCard(
-                        islamicDate = state.islamicDate,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
+                item(key = "header") {
+                    Column(
+                        modifier = Modifier.widthIn(max = 840.dp)
+                    ) {
+                        Text(
+                            text = "Assalamu Alaikum",
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
+                            fontSize = 36.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        )
+                        IslamicDateBannerCard(
+                            islamicDate = state.islamicDate,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                 }
 
-                item {
+                item(key = "dashboard") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .widthIn(max = 840.dp)
                             .padding(horizontal = 16.dp, vertical = 20.dp),
                     ) {
                         if (isWideScreen) {
@@ -177,7 +195,7 @@ internal fun HomeScreenContent(
                     }
                 }
 
-                item {
+                item(key = "bottom_spacer") {
                     Spacer(
                         Modifier.windowInsetsBottomHeight(
                             WindowInsets.safeDrawing

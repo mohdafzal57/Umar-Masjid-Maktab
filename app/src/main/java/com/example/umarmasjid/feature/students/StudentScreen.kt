@@ -61,8 +61,7 @@ fun StudentScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             StudentTopAppBar(
-                onSearchClick = navigateToSearch,
-                studentCount = students.size
+                onSearchClick = navigateToSearch
             )
         },
         floatingActionButton = {

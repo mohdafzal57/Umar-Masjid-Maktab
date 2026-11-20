@@ -30,9 +30,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-
-import com.example.umarmasjid.ui.theme.StatusColors
-
 import com.example.umarmasjid.domain.model.AttendancePeriod
 import com.example.umarmasjid.domain.model.AttendancePoint
 import java.time.format.DateTimeFormatter
@@ -130,28 +127,10 @@ internal fun ReportScreenContent(
                 val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(surfaceVariant)
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "04 / STUDENT ROSTER",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.6.sp
-                    )
-                }
+                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                    title = "STUDENT ROSTER",
+                    sectionIndex = "04"
+                )
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
             }
 
@@ -215,28 +194,10 @@ fun ReportKPIDashboard(
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
 
         // SECTION HEADER ROW
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(surfaceVariant)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "$sectionIndex / KPI TELEMETRY",
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 11.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.6.sp
-            )
-        }
+        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+            title = "KPI TELEMETRY",
+            sectionIndex = sectionIndex
+        )
 
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
 
@@ -446,27 +407,11 @@ fun AttendanceTrendChart(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left Title Cell
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .background(MaterialTheme.colorScheme.primary)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "$sectionIndex / ATTENDANCE TREND",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.6.sp
-                )
-            }
+            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                title = "ATTENDANCE TREND",
+                sectionIndex = sectionIndex,
+                modifier = Modifier.weight(1f)
+            )
 
             // 1dp Vertical Divider before Dropdown Trigger
             VerticalDivider(

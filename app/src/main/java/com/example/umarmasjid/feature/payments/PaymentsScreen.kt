@@ -173,6 +173,10 @@ fun PaymentsScreen(
             }
 
             // ✅ Tabs
+            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                title = "PAYMENTS STATUS",
+                sectionIndex = "01"
+            )
             PrimaryTabRow(
                 selectedTabIndex = pagerState.currentPage,
                 containerColor = MaterialTheme.colorScheme.background,

@@ -87,6 +87,12 @@ fun StudentsList(
         if (isLoading) {
             // Can add shimmer here if needed
         } else {
+            item {
+                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                    title = "STUDENT LIST",
+                    sectionIndex = "01"
+                )
+            }
             items(
                 items = students,
                 key = { it.id }
