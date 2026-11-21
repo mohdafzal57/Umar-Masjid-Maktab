@@ -185,13 +185,16 @@ fun SearchScreen(
             // MATCHING STUDENT ROWS
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(bottom = 48.dp)
             ) {
                 item {
                     com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                         title = "SEARCH RESULTS",
                         sectionIndex = "01"
+                    )
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                 }
                 items(

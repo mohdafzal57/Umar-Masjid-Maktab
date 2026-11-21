@@ -118,27 +118,20 @@ fun AttendanceScreen(
 
             Scaffold(
                 topBar = {
-                    TopLevelTopAppBar(
-                        title = "Attendance"
+                    com.example.umarmasjid.feature.attendance.components.AttendanceDateStepper(
+                        currentDate = uiState.date,
+                        onDateChange = { date ->
+                            onEvent(AttendanceAction.ChangeDate(date))
+                        }
                     )
                 }) { padding ->
 
                 LazyColumn(
                     modifier = modifier
                         .fillMaxSize()
-                        .padding(padding)
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(padding),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 80.dp)
                 ) {
-
-                    item {
-                        com.example.umarmasjid.feature.attendance.components.AttendanceDateStepper(
-                            currentDate = uiState.date,
-                            onDateChange = { date ->
-                                onEvent(AttendanceAction.ChangeDate(date))
-                            }
-                        )
-                    }
 
                     item {
                         AttendanceSummaryCard(
@@ -160,6 +153,10 @@ fun AttendanceScreen(
                             com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                                 title = "STUDENT ATTENDANCE",
                                 sectionIndex = "03"
+                            )
+                            androidx.compose.material3.HorizontalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }
                         items(
@@ -196,49 +193,31 @@ fun AttendanceScreen(
 
 @Composable
 fun EmptyAttendanceState() {
-
-    Card(
-        modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ), shape = MaterialTheme.shapes.large
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .height(IntrinsicSize.Min)
+                .background(surfaceVariant)
+                .padding(horizontal = 14.dp, vertical = 24.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-
-            Icon(
-                imageVector = Icons.Default.Group,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-            )
-
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
             Text(
-                text = "No students enrolled",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
-
-            Text(
-                text = "Add students first to start taking attendance",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                text = "[ NO STUDENTS ENROLLED ]",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
             )
         }
+        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -306,12 +285,8 @@ fun SwissStudentAttendanceCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RectangleShape,
-        color = colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            if (isMarked) accentColor.copy(alpha = 0.35f)
-            else colorScheme.outlineVariant
-        )
+        color = colorScheme.background,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f))
     ) {
         Row(
             modifier = Modifier

@@ -43,6 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import java.time.LocalDate
@@ -66,13 +72,57 @@ fun AttendanceDateStepper(
 ) {
     var showPopover by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier) {
-        DateStepper(
-            currentDate = currentDate,
-            onPreviousDay = { onDateChange(currentDate.minusDays(1)) },
-            onNextDay = { onDateChange(currentDate.plusDays(1)) },
-            onDateClick = { showPopover = true }
-        )
+    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .statusBarsPadding(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "ATTENDANCE",
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier.size(36.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant).clickable { onDateChange(currentDate.minusDays(1)) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.ChevronLeft, contentDescription = "Previous Day", tint = MaterialTheme.colorScheme.onBackground)
+                }
+
+                Row(
+                    modifier = Modifier.height(36.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant).clickable { showPopover = true }.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.US)).uppercase(),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
+                }
+
+                val canGoNext = currentDate.isBefore(LocalDate.now())
+                Box(
+                    modifier = Modifier.size(36.dp).border(1.dp, if (canGoNext) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)).clickable(enabled = canGoNext) { onDateChange(currentDate.plusDays(1)) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.ChevronRight, contentDescription = "Next Day", tint = if (canGoNext) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f))
+                }
+            }
+        }
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
         if (showPopover) {
             CalendarPopover(
@@ -88,55 +138,7 @@ fun AttendanceDateStepper(
     }
 }
 
-@Composable
-private fun DateStepper(
-    currentDate: LocalDate,
-    onPreviousDay: () -> Unit,
-    onNextDay: () -> Unit,
-    onDateClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        OutlinedIconButton(
-            onClick = onPreviousDay,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.size(48.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Icon(Icons.Default.ChevronLeft, contentDescription = "Previous Day")
-        }
 
-        OutlinedButton(
-            onClick = onDateClick,
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.height(48.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp)
-        ) {
-            Text(
-                text = currentDate.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy").withLocale(Locale.ENGLISH)).uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(Icons.Default.ArrowDropDown, contentDescription = "Open Calendar", tint = MaterialTheme.colorScheme.onSurface)
-        }
-
-        OutlinedIconButton(
-            onClick = onNextDay,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.size(48.dp),
-            enabled = currentDate.isBefore(LocalDate.now()),
-            border = BorderStroke(1.dp, if (currentDate.isBefore(LocalDate.now())) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        ) {
-            Icon(Icons.Default.ChevronRight, contentDescription = "Next Day")
-        }
-    }
-}
 
 @Composable
 private fun CalendarPopover(

@@ -67,13 +67,16 @@ fun PaidStudentsPage(students: List<StudentWithPayment>, isLoading: Boolean) {
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(bottom = 48.dp)
         ) {
             item {
                 com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                     title = "PAID STUDENTS",
                     sectionIndex = "01"
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
             items(students) { student ->
@@ -99,13 +102,16 @@ fun UnpaidStudentsPage(
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(bottom = 48.dp)
         ) {
             item {
                 com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                     title = "UNPAID STUDENTS",
                     sectionIndex = "02"
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
             items(students) { student ->
@@ -121,45 +127,48 @@ fun UnpaidStudentsPage(
 @Composable
 fun PaidStudentCard(student: StudentWithPayment) {
     val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy")
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shape = androidx.compose.ui.graphics.RectangleShape,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 14.dp),
+                .background(MaterialTheme.colorScheme.background),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = androidx.compose.ui.graphics.RectangleShape
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                        shape = androidx.compose.ui.graphics.RectangleShape
-                    ),
+                    .width(56.dp)
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(24.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
 
-            Spacer(Modifier.width(14.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = student.studentName,
@@ -193,9 +202,16 @@ fun PaidStudentCard(student: StudentWithPayment) {
                 }
             }
 
-            Spacer(Modifier.width(10.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
             Box(
+                modifier = Modifier
+                    .width(64.dp)
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -208,6 +224,7 @@ fun PaidStudentCard(student: StudentWithPayment) {
                 )
             }
         }
+        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -225,45 +242,48 @@ fun UnpaidStudentCard(
         initialValue = SheetValue.Hidden,
     )
     var showAddPaymentSheet by remember { mutableStateOf(false) }
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shape = androidx.compose.ui.graphics.RectangleShape,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 14.dp),
+                .background(MaterialTheme.colorScheme.background),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                        shape = androidx.compose.ui.graphics.RectangleShape
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.4f),
-                        shape = androidx.compose.ui.graphics.RectangleShape
-                    ),
+                    .width(56.dp)
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(24.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
 
-            Spacer(Modifier.width(14.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = student.name,
@@ -288,11 +308,17 @@ fun UnpaidStudentCard(
                 )
             }
 
-            Spacer(Modifier.width(10.dp))
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
             Box(
                 modifier = Modifier
-                    .clickable { showAddPaymentSheet = true },
+                    .width(64.dp)
+                    .clickable { showAddPaymentSheet = true }
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -305,6 +331,7 @@ fun UnpaidStudentCard(
                 )
             }
         }
+        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 
     if (showAddPaymentSheet) {

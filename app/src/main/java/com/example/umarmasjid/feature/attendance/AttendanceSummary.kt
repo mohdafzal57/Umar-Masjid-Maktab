@@ -1,5 +1,11 @@
 package com.example.umarmasjid.feature.attendance
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -45,14 +51,6 @@ import androidx.compose.ui.unit.dp
 fun AttendanceSummaryCard(
     presentCount: Int, absentCount: Int, lateCount: Int, totalStudents: Int
 ) {
-
-    /*
-     * Attendance percentage is based on students who are
-     * PRESENT or LATE.
-     *
-     * If you want LATE to be counted as absent instead,
-     * change this calculation accordingly.
-     */
     val attendanceRate = remember(
         presentCount, lateCount, totalStudents
     ) {
@@ -81,113 +79,107 @@ fun AttendanceSummaryCard(
         ), label = "RateTicker"
     )
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
     ) {
+        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+            title = "ATTENDANCE OVERVIEW",
+            sectionIndex = "02"
+        )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .height(IntrinsicSize.Min)
+                .border(1.dp, outlineVariant)
         ) {
-
-            Column(
-                modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)
+            Row(
+                modifier = Modifier.weight(0.72f)
             ) {
+                // TOTAL
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("TOTAL", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Text("$totalStudents", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
+                }
+                
+                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
 
-                Column {
-
-                    Text(
-                        text = "Today's Attendance",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Text(
-                        text = "Total Enrolled: $totalStudents",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                // P
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("P", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Text("$presentCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
+
+                // A
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Text("A", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Text("$absentCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
+                }
 
-                    CompactStatPill(
-                        count = presentCount,
-                        color = MaterialTheme.colorScheme.primary,
-                        icon = Icons.Rounded.CheckCircle
-                    )
+                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
 
-                    CompactStatPill(
-                        count = absentCount,
-                        color = MaterialTheme.colorScheme.error,
-                        icon = Icons.Rounded.Cancel
-                    )
-
-                    CompactStatPill(
-                        count = lateCount,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        icon = Icons.Default.RadioButtonUnchecked
-                    )
+                // L
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("L", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Text("$lateCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
-            CompactArcGauge(
-                percentage = attendanceRate / 100f,
-                colors = gradientColors,
-                modifier = Modifier.size(72.dp),
-                strokeWidth = 8.dp
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
+
+            Box(
+                modifier = Modifier.weight(0.28f).fillMaxHeight(),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "$animatedRate%",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                CompactArcGauge(
+                    percentage = attendanceRate / 100f,
+                    colors = gradientColors,
+                    modifier = Modifier.size(64.dp),
+                    strokeWidth = 6.dp
+                ) {
+                    Text(
+                        text = "$animatedRate%",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }
 }
 
 
-@Composable
-private fun CompactStatPill(
-    count: Int, color: Color, icon: ImageVector
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
 
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(16.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.width(4.dp)
-        )
-
-        Text(
-            text = "$count",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
 
 
 @Composable
@@ -200,7 +192,7 @@ private fun CompactArcGauge(
 ) {
 
     val animatedSweep by animateFloatAsState(
-        targetValue = 240f * percentage, animationSpec = tween(
+        targetValue = 250f * percentage, animationSpec = tween(
             durationMillis = 1500, easing = FastOutSlowInEasing
         ), label = "ArcSweep"
     )
@@ -224,8 +216,8 @@ private fun CompactArcGauge(
 
             drawArc(
                 color = trackColor,
-                startAngle = 150f,
-                sweepAngle = 240f,
+                startAngle = 145f,
+                sweepAngle = 250f,
                 useCenter = false,
                 topLeft = Offset(
                     sizeOffset, sizeOffset
@@ -240,7 +232,7 @@ private fun CompactArcGauge(
 
                 drawArc(
                     brush = Brush.sweepGradient(colors),
-                    startAngle = 150f,
+                    startAngle = 145f,
                     sweepAngle = animatedSweep,
                     useCenter = false,
                     topLeft = Offset(

@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -154,8 +155,7 @@ fun StudentPaymentScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .background(MaterialTheme.colorScheme.background),
-                contentPadding = PaddingValues(bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(bottom = 96.dp)
             ) {
                 item {
                     StudentPaymentSummaryCard(
@@ -220,98 +220,110 @@ fun StudentPaymentSummaryCard(
     val totalPaid = payments.sumOf { it.amount }
     val lastPaymentDate = payments.maxByOrNull { it.paymentDate }?.paymentDate
     val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy")
-
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale.US)
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shape = RectangleShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
+        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+            title = "STUDENT SUMMARY",
+            sectionIndex = "01"
+        )
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RectangleShape
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                            shape = RectangleShape
-                        ),
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = student.name.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleLarge.copy(
+                        style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = student.name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = student.phoneNumber,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 0.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(modifier = Modifier.height(20.dp))
+            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
+                Text(
+                    text = student.name,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = student.phoneNumber,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 0.5.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .background(surfaceVariant)
+        ) {
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
                 PaymentSummaryItem(
                     title = "Total Paid",
                     value = currencyFormat.format(totalPaid),
                     icon = Icons.Default.CurrencyRupee
                 )
-
+            }
+            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
                 PaymentSummaryItem(
-                    title = "Payments Made",
+                    title = "Payments",
                     value = "${payments.size}",
                     icon = Icons.Default.Receipt
                 )
-
+            }
+            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
                 PaymentSummaryItem(
-                    title = "Last Payment",
-                    value = lastPaymentDate?.let {
-                        dateFormat.format(it)
-                    } ?: "None",
+                    title = "Last Date",
+                    value = lastPaymentDate?.let { dateFormat.format(it) } ?: "--",
                     icon = Icons.Default.Schedule
                 )
             }
         }
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -351,85 +363,42 @@ fun PaymentSummaryItem(
 
 @Composable
 fun PaymentHistoryHeader(count: Int) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "Payment History",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        if (count > 0) {
-            Text(
-                text = "$count payments",
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontFamily = FontFamily.Monospace
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+        title = "PAYMENT HISTORY",
+        sectionIndex = "02"
+    )
+    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 @Composable
 fun EmptyPaymentsState(onAddPayment: () -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shape = RectangleShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .height(IntrinsicSize.Min)
+                .background(surfaceVariant)
+                .clickable { onAddPayment() }
+                .padding(horizontal = 14.dp, vertical = 24.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Receipt,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             Text(
-                text = "No payments recorded",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "[ NO PAYMENTS - ADD NEW ]",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Start tracking payments for this student",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = onAddPayment,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Add First Payment")
-            }
         }
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -445,52 +414,53 @@ fun PaymentHistoryCard(
             .setRegion("IN")
             .build()
     )
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shape = RectangleShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Row(
-            modifier = Modifier.height(74.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .padding(start = 14.dp, end = 14.dp)
-                    .size(46.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RectangleShape
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                        shape = RectangleShape
-                    ),
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Payments,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Payments,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
             }
 
             VerticalDivider(
                 thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = outlineVariant,
                 modifier = Modifier.fillMaxHeight()
             )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
@@ -503,35 +473,26 @@ fun PaymentHistoryCard(
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Schedule,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = dateFormat.format(payment.paymentDate),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 0.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = dateFormat.format(payment.paymentDate),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 0.5.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             VerticalDivider(
                 thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = outlineVariant,
                 modifier = Modifier.fillMaxHeight()
             )
 
             Box(
                 modifier = Modifier
-                    .width(54.dp)
+                    .width(56.dp)
                     .fillMaxHeight()
                     .clickable { onDelete() },
                 contentAlignment = Alignment.Center
@@ -544,6 +505,7 @@ fun PaymentHistoryCard(
                 )
             }
         }
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 

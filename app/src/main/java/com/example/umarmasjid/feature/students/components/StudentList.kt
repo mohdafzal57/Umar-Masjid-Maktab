@@ -81,8 +81,7 @@ fun StudentsList(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(bottom = 96.dp)
     ) {
         if (isLoading) {
             // Can add shimmer here if needed
@@ -91,6 +90,10 @@ fun StudentsList(
                 com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                     title = "STUDENT LIST",
                     sectionIndex = "01"
+                )
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
             items(
@@ -189,63 +192,68 @@ fun ArtCraftStudentItem(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    Surface(
-        color = if (menuExpanded) {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        shape = RectangleShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onRowClick)
-            .drawBehind {
-                if (menuExpanded) {
-                    drawRect(
-                        color = primaryColor,
-                        topLeft = Offset.Zero,
-                        size = Size(width = 3.dp.toPx(), height = size.height)
-                    )
-                }
-            }
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 14.dp),
+                .height(IntrinsicSize.Min)
+                .background(
+                    if (menuExpanded) surfaceVariant else MaterialTheme.colorScheme.background
+                )
+                .clickable(onClick = onRowClick)
+                .drawBehind {
+                    if (menuExpanded) {
+                        drawRect(
+                            color = primaryColor,
+                            topLeft = Offset.Zero,
+                            size = Size(width = 3.dp.toPx(), height = size.height)
+                        )
+                    }
+                },
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // 1. Left Monospace Initials Cell
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RectangleShape
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                        shape = RectangleShape
-                    ),
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = student.initial,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = student.initial,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
             }
 
-            Spacer(Modifier.width(14.dp))
+            // 1dp Vertical Structural Hairline
+            VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
+            // 2. Center Student Identity Cell
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = student.name,
@@ -276,10 +284,18 @@ fun ArtCraftStudentItem(
                 }
             }
 
-            Spacer(Modifier.width(10.dp))
+            // 1dp Vertical Structural Hairline
+            VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
 
+            // 3. Right More Options Cell
             Box(
                 modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
                     .clickable { menuExpanded = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -304,6 +320,8 @@ fun ArtCraftStudentItem(
                 )
             }
         }
+
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 

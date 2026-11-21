@@ -2,11 +2,13 @@ package com.example.umarmasjid.feature.payments
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.feature.components.TopLevelTopAppBar
 import com.example.umarmasjid.feature.payments.components.PaidStudentsPage
 import com.example.umarmasjid.feature.payments.components.UnpaidStudentsPage
@@ -128,30 +131,78 @@ fun PaymentsScreen(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // ✅ Search Bar
-                    OutlinedTextField(
-                        value = uiState.searchQuery,
-                        onValueChange = onSearchQueryChange,
+                    // ✅ ArtCraft Search Bar
+                    androidx.compose.material3.Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
-                        placeholder = {
-                            Text(
-                                text = "Search student name or roll no...",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = androidx.compose.ui.graphics.RectangleShape,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(56.dp)
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Default.Search,
+                                    contentDescription = "Search Icon",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            androidx.compose.material3.VerticalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                                modifier = Modifier.fillMaxHeight()
                             )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Default.Search,
-                                contentDescription = "Search Icon",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+
+                            androidx.compose.foundation.text.BasicTextField(
+                                value = uiState.searchQuery,
+                                onValueChange = onSearchQueryChange,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 16.dp),
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                singleLine = true,
+                                decorationBox = { innerTextField ->
+                                    Box(contentAlignment = Alignment.CenterStart) {
+                                        if (uiState.searchQuery.isEmpty()) {
+                                            Text(
+                                                text = "Search student name or roll no...",
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                }
                             )
-                        },
-                        trailingIcon = {
+
                             if (uiState.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { onSearchQueryChange("") }) {
+                                androidx.compose.material3.VerticalDivider(
+                                    thickness = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    modifier = Modifier.fillMaxHeight()
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(56.dp)
+                                        .fillMaxHeight()
+                                        .clickable { onSearchQueryChange("") },
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
                                         imageVector = androidx.compose.material.icons.Icons.Default.Clear,
                                         contentDescription = "Clear Search",
@@ -159,14 +210,8 @@ fun PaymentsScreen(
                                     )
                                 }
                             }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            focusedBorderColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -200,7 +245,10 @@ fun PaymentsScreen(
                         text = {
                             Text(
                                 text = tabText,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    letterSpacing = 1.sp
+                                ),
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) {
                                     MaterialTheme.colorScheme.primary
