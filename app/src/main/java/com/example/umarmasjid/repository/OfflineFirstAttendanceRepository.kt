@@ -48,7 +48,10 @@ class OfflineFirstAttendanceRepository @Inject constructor(
                     entityId = updated.id,
                     entityType = SyncEntityType.ATTENDANCE,
                     operation = SyncOperationType.UPDATE,
-                    createdAt = now
+                    createdAt = now,
+                    entityName = studentAttendance.name,
+                    entityDetails = status.name,
+                    relatedDate = date.toEpochDay() * 24 * 60 * 60 * 1000 // Convert LocalDate to Epoch Millis roughly for sorting/display
                 )
 
                 attendanceDao.update(updated)
@@ -67,7 +70,10 @@ class OfflineFirstAttendanceRepository @Inject constructor(
                     entityId = recordId,
                     entityType = SyncEntityType.ATTENDANCE,
                     operation = SyncOperationType.INSERT,
-                    createdAt = now
+                    createdAt = now,
+                    entityName = studentAttendance.name,
+                    entityDetails = status.name,
+                    relatedDate = date.toEpochDay() * 24 * 60 * 60 * 1000
                 )
 
                 attendanceDao.insert(newRecord)

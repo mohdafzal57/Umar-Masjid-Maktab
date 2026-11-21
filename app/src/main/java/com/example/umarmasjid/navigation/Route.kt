@@ -65,4 +65,7 @@ data object ConnectedRoute: Root {
 
     @Serializable
     data object SearchRoute : Connected
+
+    @Serializable
+    data object SyncActivityRoute : Connected
 }

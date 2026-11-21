@@ -6,4 +6,5 @@ sealed interface HomeNavigation {
     data object FeeManagement : HomeNavigation
     data object Reports : HomeNavigation
     data object Settings : HomeNavigation
+    data object SyncActivity : HomeNavigation
 }

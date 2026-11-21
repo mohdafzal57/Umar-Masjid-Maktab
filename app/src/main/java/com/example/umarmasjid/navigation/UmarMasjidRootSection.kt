@@ -22,6 +22,7 @@ import com.example.umarmasjid.feature.student_payment.studentPaymentEntry
 import com.example.umarmasjid.feature.students.studentEntry
 import com.example.umarmasjid.feature.settings.settingsEntry
 import com.example.umarmasjid.feature.reports.reportsEntry
+import com.example.umarmasjid.feature.sync.syncActivityEntry
 
 fun EntryProviderScope<NavKey>.rootSection(
     navigator: UmarMasjidNavigator,
@@ -51,6 +52,7 @@ fun EntryProviderScope<NavKey>.rootSection(
                         searchEntry(navigator)
                         settingsEntry(navigator)
                         reportsEntry(navigator)
+                        syncActivityEntry(navigator)
                     }
                 ),
                 sceneStrategies = listOf(listDetailStrategy),

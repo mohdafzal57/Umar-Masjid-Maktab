@@ -71,6 +71,10 @@ internal fun HomeScreenContent(
             onSettingsClick = {
                 onNavigate(HomeNavigation.Settings)
             },
+            onSyncClick = {
+                onNavigate(HomeNavigation.SyncActivity)
+            },
+            pendingSyncCount = state.pendingSyncCount,
             modifier = Modifier.statusBarsPadding()
         )
 

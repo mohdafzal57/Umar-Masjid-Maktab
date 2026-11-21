@@ -255,16 +255,54 @@ class SyncRepository @Inject constructor(
 
     suspend fun pushLocalChanges() {
         val pendingOps = syncDao.getAllPending()
-        val groupedOps = pendingOps.groupBy { it.entityType }
+        if (pendingOps.isEmpty()) return
 
-        groupedOps[SyncEntityType.STUDENT]?.let { ops ->
-            syncStudents(ops)
+        // Mark as pending before we start trying to sync (in case they were FAILED previously)
+        syncDao.markAsPending(pendingOps.map { it.id })
+
+        val groupedOps = pendingOps.groupBy { it.entityType }
+        
+        var hasErrors = false
+
+        try {
+            groupedOps[SyncEntityType.STUDENT]?.let { ops ->
+                syncStudents(ops)
+            }
+        } catch (e: Exception) {
+            hasErrors = true
+            groupedOps[SyncEntityType.STUDENT]?.let { ops ->
+                syncDao.markAsFailed(ops.map { it.id }, e.message)
+            }
         }
-        groupedOps[SyncEntityType.ATTENDANCE]?.let { ops ->
-            syncAttendances(ops)
+
+        try {
+            groupedOps[SyncEntityType.ATTENDANCE]?.let { ops ->
+                syncAttendances(ops)
+            }
+        } catch (e: Exception) {
+            hasErrors = true
+            groupedOps[SyncEntityType.ATTENDANCE]?.let { ops ->
+                syncDao.markAsFailed(ops.map { it.id }, e.message)
+            }
         }
-        groupedOps[SyncEntityType.PAYMENT]?.let { ops ->
-            syncPayments(ops)
+
+        try {
+            groupedOps[SyncEntityType.PAYMENT]?.let { ops ->
+                syncPayments(ops)
+            }
+        } catch (e: Exception) {
+            hasErrors = true
+            groupedOps[SyncEntityType.PAYMENT]?.let { ops ->
+                syncDao.markAsFailed(ops.map { it.id }, e.message)
+            }
+        }
+        
+        // Cleanup old operations (older than 7 days)
+        val sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000L)
+        syncDao.deleteOldSyncedOperations(sevenDaysAgo)
+        
+        if (hasErrors) {
+            throw okio.IOException("One or more batches failed to sync. Check UI for details.")
         }
     }
 
@@ -288,8 +326,8 @@ class SyncRepository @Inject constructor(
                         values = students
                     )
             }
-            // Delete synced operations from local database
-            syncDao.deleteByIds(op.map { it.id })
+            // Mark operations as synced in local database
+            syncDao.markAsSynced(upsertOps.map { it.id }, System.currentTimeMillis())
         }
 
         /**
@@ -298,15 +336,15 @@ class SyncRepository @Inject constructor(
          */
         if (deleteOps.isNotEmpty()) {
             val studentIds = deleteOps.map { it.entityId }
-            val timestamp = Instant.ofEpochMilli(System.currentTimeMillis()).toString()
+            val timestampStr = Instant.ofEpochMilli(System.currentTimeMillis()).toString()
 
             if (studentIds.isNotEmpty()) {
                 supabaseRemoteDataSource.softDeleteStudents(
                     studentIds = studentIds,
-                    timestamp = timestamp
+                    timestamp = timestampStr
                 )
             }
-            syncDao.deleteByIds(deleteOps.map { it.id })
+            syncDao.markAsSynced(deleteOps.map { it.id }, System.currentTimeMillis())
         }
     }
 
@@ -337,15 +375,15 @@ class SyncRepository @Inject constructor(
                 )
             }
 
-            // Delete synced upsert operations
-            syncDao.deleteByIds(upsertOps.map { it.id })
+            // Mark operations as synced
+            syncDao.markAsSynced(upsertOps.map { it.id }, System.currentTimeMillis())
         }
 
         // Soft delete
         if (deleteOps.isNotEmpty()) {
             val attendanceIds = deleteOps.map { it.entityId }
 
-            val timestamp =
+            val timestampStr =
                 Instant.ofEpochMilli(System.currentTimeMillis()).toString()
 
             supabaseRemoteDataSource.updateByColumnIn(
@@ -353,13 +391,13 @@ class SyncRepository @Inject constructor(
                 columnName = ID_COLUMN,
                 values = attendanceIds,
                 updateData = SoftDeletePayload(
-                    deletedAt = timestamp,
-                    updatedAt = timestamp
+                    deletedAt = timestampStr,
+                    updatedAt = timestampStr
                 )
             )
 
-            // Delete synced delete operations
-            syncDao.deleteByIds(deleteOps.map { it.id })
+            // Mark operations as synced
+            syncDao.markAsSynced(deleteOps.map { it.id }, System.currentTimeMillis())
         }
     }
 
@@ -390,15 +428,15 @@ class SyncRepository @Inject constructor(
                 )
             }
 
-            // Delete synced upsert operations
-            syncDao.deleteByIds(upsertOps.map { it.id })
+            // Mark operations as synced
+            syncDao.markAsSynced(upsertOps.map { it.id }, System.currentTimeMillis())
         }
 
         // Soft delete
         if (deleteOps.isNotEmpty()) {
             val paymentIds = deleteOps.map { it.entityId }
 
-            val timestamp =
+            val timestampStr =
                 Instant.ofEpochMilli(System.currentTimeMillis()).toString()
 
             supabaseRemoteDataSource.updateByColumnIn(
@@ -406,13 +444,13 @@ class SyncRepository @Inject constructor(
                 columnName = ID_COLUMN,
                 values = paymentIds,
                 updateData = SoftDeletePayload(
-                    deletedAt = timestamp,
-                    updatedAt = timestamp
+                    deletedAt = timestampStr,
+                    updatedAt = timestampStr
                 )
             )
 
-            // Delete synced delete operations
-            syncDao.deleteByIds(deleteOps.map { it.id })
+            // Mark operations as synced
+            syncDao.markAsSynced(deleteOps.map { it.id }, System.currentTimeMillis())
         }
     }
 

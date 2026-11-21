@@ -16,6 +16,7 @@ data class HomeUiState(
     val prayerTimes: List<PrayerTime> = emptyList(),
     val stats: DashboardStats = DashboardStats(),
     val darkThemeConfig: DarkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
+    val pendingSyncCount: Int = 0,
     val isLoading: Boolean = false,
     val error: String? = null,
 )

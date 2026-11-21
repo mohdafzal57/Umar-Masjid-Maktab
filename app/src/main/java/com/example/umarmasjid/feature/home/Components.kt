@@ -31,6 +31,8 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -70,6 +72,8 @@ import com.example.umarmasjid.ui.theme.FeatureColors
 @Composable
 fun HomeTopBar(
     onSettingsClick: () -> Unit,
+    onSyncClick: () -> Unit,
+    pendingSyncCount: Int,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -83,7 +87,6 @@ fun HomeTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Umar Masjid Logo Icon
             Image(
                 painter = painterResource(id = R.drawable.umar_masjid_ic_ts),
                 contentDescription = "Umar Masjid Logo",
@@ -93,7 +96,7 @@ fun HomeTopBar(
                     .clip(CircleShape)
                     .background(Color.White.copy(0.1f))
                     .graphicsLayer(
-                        scaleX = 1.4f, // Increase this value to zoom in on the content
+                        scaleX = 1.4f,
                         scaleY = 1.4f
                     )
             )
@@ -109,28 +112,36 @@ fun HomeTopBar(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // Notification Bell with Red Badge Dot
-            Box(contentAlignment = Alignment.TopEnd) {
-                IconButton(
-                    onClick = { /* Notification Handler */ },
-                    modifier = Modifier.size(40.dp),
+            // Notification Bell with Material 3 BadgedBox
+            IconButton(
+                onClick = onSyncClick,
+                modifier = Modifier.size(40.dp),
+            ) {
+                BadgedBox(
+                    badge = {
+                        if (pendingSyncCount > 0) {
+                            Badge(
+                                containerColor = Color(0xFFFF3B30),
+                                contentColor = Color.White,
+                            ) {
+                                Text(
+                                    text = if (pendingSyncCount > 99) "99+" else pendingSyncCount.toString(),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notifications",
+                        contentDescription = "Sync & Activity",
                         tint = Color.White,
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .padding(top = 8.dp, end = 8.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFFF3B30)),
-                )
             }
 
             // Settings Action Button
@@ -148,7 +159,6 @@ fun HomeTopBar(
         }
     }
 }
-
 // ─── Islamic Date Banner Component with Low Opacity Watermark ─────────────────
 
 

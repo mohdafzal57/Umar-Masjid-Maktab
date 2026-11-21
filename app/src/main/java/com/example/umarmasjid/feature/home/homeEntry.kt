@@ -26,6 +26,9 @@ fun EntryProviderScope<NavKey>.homeEntry(
 
                     HomeNavigation.Settings ->
                         navigator.navigate(ConnectedRoute.SettingsRoute)
+
+                    HomeNavigation.SyncActivity ->
+                        navigator.navigate(ConnectedRoute.SyncActivityRoute)
                 }
             }
         )

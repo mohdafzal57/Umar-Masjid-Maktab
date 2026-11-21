@@ -17,12 +17,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.umarmasjid.data.local_database.dao.SyncOperationDao
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     observeHomeDashboard: ObserveHomeDashboardUseCase,
     observeTodayPrayer: ObserveTodayPrayerUseCase,
     private val settings: SystemSettingsPreferences,
+    private val syncDao: SyncOperationDao,
 ) : ViewModel() {
 
     private val dashboard = observeHomeDashboard()
@@ -39,8 +41,9 @@ class HomeViewModel @Inject constructor(
     val state: StateFlow<HomeUiState> = combine(
         settings.settings,
         dashboard,
-        prayer
-    ) { systemSettings, dashboardData, prayerResult ->
+        prayer,
+        syncDao.getPendingCountFlow()
+    ) { systemSettings, dashboardData, prayerResult, pendingSyncCount ->
         val dashboardUi = HomeUiMapper.mapDashboard(dashboardData)
 
         HomeUiState(
@@ -48,6 +51,7 @@ class HomeViewModel @Inject constructor(
             islamicDate = prayerResult.islamicDate,
             prayerTimes = prayerResult.prayerTimes,
             stats = dashboardUi.stats,
+            pendingSyncCount = pendingSyncCount,
             isLoading = false,
             error = null,
         )

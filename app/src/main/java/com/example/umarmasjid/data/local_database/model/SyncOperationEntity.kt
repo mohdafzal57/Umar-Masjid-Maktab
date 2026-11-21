@@ -18,5 +18,19 @@ data class SyncOperationEntity(
 
     val createdAt: Long,
 
-    val retryCount: Int = 0
+    val retryCount: Int = 0,
+
+    val status: String = "PENDING",
+
+    val errorMessage: String? = null,
+
+    val syncedAt: Long? = null,
+    
+    val entityName: String? = null,
+    
+    val entityDetails: String? = null,
+    
+    val amount: Double? = null,
+    
+    val relatedDate: Long? = null
 )

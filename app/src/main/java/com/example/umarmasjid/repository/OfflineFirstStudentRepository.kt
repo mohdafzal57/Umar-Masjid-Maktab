@@ -46,7 +46,8 @@ class OfflineFirstStudentRepository @Inject constructor(
             entityId = studentId,
             entityType = SyncEntityType.STUDENT,
             operation = SyncOperationType.INSERT,
-            createdAt = now
+            createdAt = now,
+            entityName = name
         )
 
         appDatabase.withTransaction {
@@ -68,7 +69,8 @@ class OfflineFirstStudentRepository @Inject constructor(
             entityId = updatedStudent.id,
             entityType = SyncEntityType.STUDENT,
             operation = SyncOperationType.UPDATE,
-            createdAt = now
+            createdAt = now,
+            entityName = name
         )
 
         appDatabase.withTransaction {
@@ -83,14 +85,17 @@ class OfflineFirstStudentRepository @Inject constructor(
         studentId: String,
         timestamp: Long
     ) {
-        val syncOp = SyncOperationEntity(
-            entityId = studentId,
-            entityType = SyncEntityType.STUDENT,
-            operation = SyncOperationType.DELETE,
-            createdAt = timestamp
-        )
-
         appDatabase.withTransaction {
+            val studentName = studentDao.getStudentEntityById(studentId)?.name
+            
+            val syncOp = SyncOperationEntity(
+                entityId = studentId,
+                entityType = SyncEntityType.STUDENT,
+                operation = SyncOperationType.DELETE,
+                createdAt = timestamp,
+                entityName = studentName
+            )
+            
             studentDao.deleteStudent(studentId, timestamp)
             syncOperationDao.insert(syncOp)
         }

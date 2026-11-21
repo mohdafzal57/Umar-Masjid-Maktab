@@ -14,11 +14,13 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.example.umarmasjid.data.local_database.dao.StudentDao
 
 @Singleton
 class OfflineFirstPaymentRepository @Inject constructor(
     private val appDatabase: AppDatabase,
     private val paymentDao: PaymentDao,
+    private val studentDao: StudentDao,
     private val syncOperationDao: SyncOperationDao,
     private val syncManager: SyncManager
 ) {
@@ -37,14 +39,19 @@ class OfflineFirstPaymentRepository @Inject constructor(
             updatedAt = now
         )
 
-        val syncOp = SyncOperationEntity(
-            entityId = payment.id,
-            entityType = SyncEntityType.PAYMENT,
-            operation = SyncOperationType.INSERT,
-            createdAt = now
-        )
-
         appDatabase.withTransaction {
+            val studentName = studentDao.getStudentEntityById(studentId)?.name
+            
+            val syncOp = SyncOperationEntity(
+                entityId = payment.id,
+                entityType = SyncEntityType.PAYMENT,
+                operation = SyncOperationType.INSERT,
+                createdAt = now,
+                entityName = studentName,
+                amount = amount,
+                relatedDate = LocalDate.now().toEpochDay() * 24 * 60 * 60 * 1000
+            )
+            
             paymentDao.insertPayment(payment)
             syncOperationDao.insert(syncOp)
         }
@@ -56,14 +63,20 @@ class OfflineFirstPaymentRepository @Inject constructor(
     // user has to delete it and create new.
     suspend fun updatePayment(payment: PaymentEntity) {
         val now = System.currentTimeMillis()
-        val syncOp = SyncOperationEntity(
-            entityId = payment.id,
-            entityType = SyncEntityType.PAYMENT,
-            operation = SyncOperationType.UPDATE,
-            createdAt = now
-        )
-
+        
         appDatabase.withTransaction {
+            val studentName = studentDao.getStudentEntityById(payment.studentId)?.name
+            
+            val syncOp = SyncOperationEntity(
+                entityId = payment.id,
+                entityType = SyncEntityType.PAYMENT,
+                operation = SyncOperationType.UPDATE,
+                createdAt = now,
+                entityName = studentName,
+                amount = payment.amount,
+                relatedDate = payment.paymentDate.toEpochDay() * 24 * 60 * 60 * 1000
+            )
+            
             paymentDao.updatePayment(payment)
             syncOperationDao.insert(syncOp)
         }
@@ -74,14 +87,20 @@ class OfflineFirstPaymentRepository @Inject constructor(
     suspend fun deletePayment(paymentId: String) {
         val timestamp = System.currentTimeMillis()
 
-        val syncOp = SyncOperationEntity(
-            entityId = paymentId,
-            entityType = SyncEntityType.PAYMENT,
-            operation = SyncOperationType.DELETE,
-            createdAt = timestamp
-        )
-
         appDatabase.withTransaction {
+            val payment = paymentDao.getPaymentById(paymentId)
+            val studentName = payment?.studentId?.let { studentDao.getStudentEntityById(it)?.name }
+            
+            val syncOp = SyncOperationEntity(
+                entityId = paymentId,
+                entityType = SyncEntityType.PAYMENT,
+                operation = SyncOperationType.DELETE,
+                createdAt = timestamp,
+                entityName = studentName,
+                amount = payment?.amount,
+                relatedDate = payment?.paymentDate?.toEpochDay()?.times(24 * 60 * 60 * 1000)
+            )
+            
             paymentDao.softDeletePayment(paymentId, timestamp)
             syncOperationDao.insert(syncOp)
         }
