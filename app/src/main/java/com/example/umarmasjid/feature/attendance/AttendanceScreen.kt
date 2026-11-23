@@ -71,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +80,7 @@ import com.example.umarmasjid.data.local_database.model.StudentAttendance
 import com.example.umarmasjid.feature.components.TopLevelTopAppBar
 import com.example.umarmasjid.ui.theme.LocalIsDarkTheme
 import com.example.umarmasjid.ui.theme.UmarMasjidTheme
+import java.time.LocalDate
 
 
 @Composable
@@ -149,16 +151,7 @@ fun AttendanceScreen(
                         }
 
                     } else {
-                        item {
-                            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-                                title = "STUDENT ATTENDANCE",
-                                sectionIndex = "03"
-                            )
-                            androidx.compose.material3.HorizontalDivider(
-                                thickness = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                        }
+
                         items(
                             items = students,
                             key = { it.studentId },
@@ -351,7 +344,7 @@ fun SwissStudentAttendanceCard(
                     style = MaterialTheme.typography.labelMedium,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium,
-                    color = accentColor,
+                    color = Color.Gray,
                     letterSpacing = 0.5.sp
                 )
             }
@@ -451,13 +444,16 @@ fun SwissStatusButton(
 }
 
 @Preview(
-    name = "Student Attendance Card",
+    name = "Student Attendance Card - Light",
     showBackground = true,
-    backgroundColor = 0xFF101510
+    backgroundColor = 0xFFFFFFFF
 )
 @Composable
-private fun ModernStudentAttendanceCardPreview() {
-    UmarMasjidTheme() {
+private fun StudentAttendanceCardLightPreview() {
+    UmarMasjidTheme(
+        darkTheme = false,
+        dynamicColor = false
+    ) {
         SwissStudentAttendanceCard(
             modifier = Modifier.padding(16.dp),
             student = StudentAttendance(
@@ -467,7 +463,77 @@ private fun ModernStudentAttendanceCardPreview() {
             ),
             onPresentClick = {},
             onLateClick = {},
-            onAbsentClick = {},
+            onAbsentClick = {}
+        )
+    }
+}
+
+@Preview(
+    name = "Student Attendance Card - Dark",
+    showBackground = true,
+    backgroundColor = 0xFF101510
+)
+@Composable
+private fun StudentAttendanceCardDarkPreview() {
+    UmarMasjidTheme(
+        darkTheme = true,
+        dynamicColor = false
+    ) {
+        SwissStudentAttendanceCard(
+            modifier = Modifier.padding(16.dp),
+            student = StudentAttendance(
+                studentId = "1",
+                name = "Mohd Irfan",
+                status = null
+            ),
+            onPresentClick = {},
+            onLateClick = {},
+            onAbsentClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AttendanceScreenPreview() {
+    UmarMasjidTheme(dynamicColor = false) {
+        AttendanceScreen(
+            uiState = AttendanceUiState.Success(
+                date = LocalDate.of(2026, 11, 24),
+                students = listOf(
+                    StudentAttendance(
+                        studentId = "1",
+                        name = "Mohd Irfan",
+                        status = AttendanceStatus.PRESENT
+                    ),
+                    StudentAttendance(
+                        studentId = "2",
+                        name = "Abdul Rahman",
+                        status = AttendanceStatus.LATE
+                    ),
+                    StudentAttendance(
+                        studentId = "3",
+                        name = "Mohd Ibrahim",
+                        status = AttendanceStatus.ABSENT
+                    ),
+                    StudentAttendance(
+                        studentId = "4",
+                        name = "Ahmed Faraz",
+                        status = null
+                    ),
+                    StudentAttendance(
+                        studentId = "5",
+                        name = "Mohd Salman",
+                        status = AttendanceStatus.PRESENT
+                    ),
+                    StudentAttendance(
+                        studentId = "6",
+                        name = "Abdullah Khan",
+                        status = null
+                    )
+                )
+            ),
+            onEvent = {}
         )
     }
 }

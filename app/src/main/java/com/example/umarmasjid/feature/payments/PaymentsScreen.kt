@@ -33,10 +33,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import com.example.umarmasjid.feature.payments.components.PaymentStatusTabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -60,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.feature.components.TopLevelTopAppBar
 import com.example.umarmasjid.feature.payments.components.PaidStudentsPage
+import com.example.umarmasjid.feature.payments.components.PaymentStatusTabRow
 import com.example.umarmasjid.feature.payments.components.UnpaidStudentsPage
 import kotlinx.coroutines.launch
 
@@ -131,8 +134,7 @@ fun PaymentsScreen(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // ✅ ArtCraft Search Bar
-                    androidx.compose.material3.Surface(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
@@ -160,7 +162,7 @@ fun PaymentsScreen(
                                 )
                             }
 
-                            androidx.compose.material3.VerticalDivider(
+                            VerticalDivider(
                                 thickness = 1.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant,
                                 modifier = Modifier.fillMaxHeight()
@@ -191,7 +193,7 @@ fun PaymentsScreen(
                             )
 
                             if (uiState.searchQuery.isNotEmpty()) {
-                                androidx.compose.material3.VerticalDivider(
+                                VerticalDivider(
                                     thickness = 1.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant,
                                     modifier = Modifier.fillMaxHeight()
@@ -217,49 +219,16 @@ fun PaymentsScreen(
                 }
             }
 
-            // ✅ Tabs
-            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-                title = "PAYMENTS STATUS",
-                sectionIndex = "01"
-            )
-            PrimaryTabRow(
+            PaymentStatusTabRow(
                 selectedTabIndex = pagerState.currentPage,
-                containerColor = MaterialTheme.colorScheme.background,
-                contentColor = MaterialTheme.colorScheme.primary,
-            ) {
-                PaymentStatus.entries.forEachIndexed { index, status ->
-                    val selected = pagerState.currentPage == index
-                    val tabText = if (status == PaymentStatus.PAID) {
-                        "${status.label} (${uiState.paidStudents.size})"
-                    } else {
-                        "${status.label} (${uiState.unpaidStudents.size})"
+                paidCount = uiState.paidStudents.size,
+                unpaidCount = uiState.unpaidStudents.size,
+                onTabSelected = { index ->
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(index)
                     }
-
-                    Tab(
-                        selected = selected,
-                        onClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(index)
-                            }
-                        },
-                        text = {
-                            Text(
-                                text = tabText,
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                    letterSpacing = 1.sp
-                                ),
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                        }
-                    )
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 

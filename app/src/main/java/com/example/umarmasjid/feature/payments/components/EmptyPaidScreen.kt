@@ -69,16 +69,6 @@ fun PaidStudentsPage(students: List<StudentWithPayment>, isLoading: Boolean) {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 48.dp)
         ) {
-            item {
-                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-                    title = "PAID STUDENTS",
-                    sectionIndex = "01"
-                )
-                androidx.compose.material3.HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-            }
             items(students) { student ->
                 PaidStudentCard(student = student)
             }
@@ -104,16 +94,6 @@ fun UnpaidStudentsPage(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 48.dp)
         ) {
-            item {
-                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-                    title = "UNPAID STUDENTS",
-                    sectionIndex = "02"
-                )
-                androidx.compose.material3.HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-            }
             items(students) { student ->
                 UnpaidStudentCard(
                     student = student,

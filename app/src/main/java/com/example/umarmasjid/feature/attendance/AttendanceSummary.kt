@@ -89,7 +89,6 @@ fun AttendanceSummaryCard(
     ) {
         com.example.umarmasjid.feature.components.MonospaceSectionHeader(
             title = "ATTENDANCE OVERVIEW",
-            sectionIndex = "02"
         )
 
         Row(

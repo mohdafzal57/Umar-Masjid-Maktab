@@ -4,53 +4,30 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.umarmasjid.ui.theme.UmarMasjidTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -63,6 +40,7 @@ enum class AttendanceStatus(val color: Color) {
     UNMARKED(Color.Transparent)
 }
 
+
 @Composable
 fun AttendanceDateStepper(
     currentDate: LocalDate,
@@ -72,57 +50,132 @@ fun AttendanceDateStepper(
 ) {
     var showPopover by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-        Row(
+    val colorScheme = MaterialTheme.colorScheme
+    val borderColor = colorScheme.outlineVariant.copy(alpha = 0.55f)
+    val contentColor = colorScheme.onBackground
+    val accentColor = Color(0xFF00C853)
+
+    val canGoNext = currentDate.isBefore(LocalDate.now())
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colorScheme.background)
+    ) {
+        Surface(
+            color = colorScheme.background,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .statusBarsPadding(),
-            verticalAlignment = Alignment.CenterVertically
+                .statusBarsPadding()
         ) {
-            Text(
-                text = "ATTENDANCE",
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "ATTENDANCE",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.4.sp
+                    ),
+                    color = contentColor,
+                    maxLines = 1
+                )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier.size(36.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant).clickable { onDateChange(currentDate.minusDays(1)) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = "Previous Day", tint = MaterialTheme.colorScheme.onBackground)
-                }
+                Spacer(Modifier.weight(1f))
 
                 Row(
-                    modifier = Modifier.height(36.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant).clickable { showPopover = true }.padding(horizontal = 12.dp),
+                    modifier = Modifier
+                        .width(210.dp)
+                        .height(40.dp)
+                        .border(1.dp, borderColor, RectangleShape),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.US)).uppercase(),
-                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onBackground
+                    // Previous button
+                    DateStepperButton(
+                        icon = Icons.Default.ChevronLeft,
+                        contentDescription = "Previous day",
+                        onClick = { onDateChange(currentDate.minusDays(1)) },
+                        borderColor = borderColor
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
-                }
 
-                val canGoNext = currentDate.isBefore(LocalDate.now())
-                Box(
-                    modifier = Modifier.size(36.dp).border(1.dp, if (canGoNext) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)).clickable(enabled = canGoNext) { onDateChange(currentDate.plusDays(1)) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.ChevronRight, contentDescription = "Next Day", tint = if (canGoNext) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f))
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        color = borderColor
+                    )
+
+                    // Date section
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable { showPopover = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CalendarToday,
+                                contentDescription = "Select date",
+                                tint = contentColor,
+                                modifier = Modifier.size(15.dp)
+                            )
+
+                            Spacer(Modifier.width(6.dp))
+
+                            Text(
+                                text = currentDate.format(
+                                    DateTimeFormatter.ofPattern(
+                                        "MMM dd, yyyy",
+                                        Locale.US
+                                    )
+                                ).uppercase(),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = contentColor,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .background(accentColor)
+                                .align(Alignment.BottomCenter)
+                        )
+                    }
+
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        color = borderColor
+                    )
+
+                    // Next button
+                    DateStepperButton(
+                        icon = Icons.Default.ChevronRight,
+                        contentDescription = "Next day",
+                        enabled = canGoNext,
+                        onClick = { onDateChange(currentDate.plusDays(1)) },
+                        borderColor = borderColor
+                    )
                 }
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = borderColor
+        )
 
         if (showPopover) {
             CalendarPopover(
@@ -131,13 +184,44 @@ fun AttendanceDateStepper(
                     onDateChange(it)
                     showPopover = false
                 },
-                onDismissRequest = { showPopover = false },
+                onDismissRequest = {
+                    showPopover = false
+                },
                 dateStatuses = dateStatuses
             )
         }
     }
 }
 
+
+@Composable
+private fun DateStepperButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    borderColor: Color,
+    enabled: Boolean = true
+) {
+    Box(
+        modifier = Modifier
+            .width(32.dp)
+            .fillMaxHeight()
+            .clickable(
+                enabled = enabled,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onBackground.copy(
+                alpha = if (enabled) 1f else 0.3f
+            ),
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
 
 
 @Composable
@@ -175,7 +259,9 @@ private fun CalendarPopover(
                         Icon(Icons.Default.ChevronLeft, contentDescription = "Previous Month")
                     }
                     Text(
-                        text = displayMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(Locale.ENGLISH)).uppercase(),
+                        text = displayMonth.format(
+                            DateTimeFormatter.ofPattern("MMMM yyyy").withLocale(Locale.ENGLISH)
+                        ).uppercase(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -212,7 +298,8 @@ private fun CalendarPopover(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .background(MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    val firstDayOfWeek = displayMonth.atDay(1).dayOfWeek.value // 1 (Monday) to 7 (Sunday)
+                    val firstDayOfWeek =
+                        displayMonth.atDay(1).dayOfWeek.value // 1 (Monday) to 7 (Sunday)
                     val daysInMonth = displayMonth.lengthOfMonth()
 
                     var currentDay = 1
@@ -223,7 +310,8 @@ private fun CalendarPopover(
                         Row(modifier = Modifier.fillMaxWidth()) {
                             for (col in 0 until 7) {
                                 val cellIndex = row * 7 + col
-                                val isCurrentMonth = cellIndex >= (firstDayOfWeek - 1) && currentDay <= daysInMonth
+                                val isCurrentMonth =
+                                    cellIndex >= (firstDayOfWeek - 1) && currentDay <= daysInMonth
                                 val day = if (isCurrentMonth) currentDay++ else null
                                 val date = day?.let { displayMonth.atDay(it) }
 
@@ -259,10 +347,13 @@ private fun CalendarPopover(
                                             Text(
                                                 text = day.toString(),
                                                 style = MaterialTheme.typography.bodyMedium,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else if (isFutureDate) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else if (isFutureDate) MaterialTheme.colorScheme.onSurface.copy(
+                                                    alpha = 0.38f
+                                                ) else MaterialTheme.colorScheme.onSurface
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
-                                            val status = dateStatuses[date] ?: AttendanceStatus.UNMARKED
+                                            val status =
+                                                dateStatuses[date] ?: AttendanceStatus.UNMARKED
                                             Box(
                                                 modifier = Modifier
                                                     .size(4.dp)
@@ -314,5 +405,54 @@ private fun CalendarPopover(
                 }
             }
         }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+fun AttendanceDateStepperPreview() {
+    com.example.umarmasjid.ui.theme.UmarMasjidTheme(darkTheme = true) {
+        AttendanceDateStepper(
+            currentDate = LocalDate.now(),
+            onDateChange = {}
+        )
+    }
+}
+
+@Preview(
+    name = "Attendance Date Stepper - Light",
+    showBackground = true,
+    widthDp = 400
+)
+@Composable
+private fun AttendanceDateStepperLightPreview() {
+    UmarMasjidTheme(
+        darkTheme = false,
+        dynamicColor = false
+    ) {
+        AttendanceDateStepper(
+            currentDate = LocalDate.of(2026, 11, 23),
+            onDateChange = {},
+            dateStatuses = emptyMap()
+        )
+    }
+}
+
+@Preview(
+    name = "Attendance Date Stepper - Dark",
+    showBackground = true,
+    widthDp = 400
+)
+@Composable
+private fun AttendanceDateStepperDarkPreview() {
+    UmarMasjidTheme(
+        darkTheme = true,
+        dynamicColor = false
+    ) {
+        AttendanceDateStepper(
+            currentDate = LocalDate.of(2026, 11, 23),
+            onDateChange = {},
+            dateStatuses = emptyMap()
+        )
     }
 }
