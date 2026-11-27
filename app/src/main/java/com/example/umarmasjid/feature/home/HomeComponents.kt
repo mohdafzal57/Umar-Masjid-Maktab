@@ -1,9 +1,9 @@
 package com.example.umarmasjid.feature.home
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,25 +20,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EventAvailable
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -51,7 +49,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -59,16 +56,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.umarmasjid.R
-import com.example.umarmasjid.ui.theme.JetBrainsMono
-
 import com.example.umarmasjid.feature.components.MonospaceSectionHeader
 import com.example.umarmasjid.ui.theme.FeatureColors
+import com.example.umarmasjid.ui.theme.UmarMasjidTheme
 
-// ─── Top Bar Header Component ──────────────────────────────────────────────────
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeTopBar(
     onSettingsClick: () -> Unit,
@@ -76,174 +72,125 @@ fun HomeTopBar(
     pendingSyncCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    TopAppBar(
+        modifier = modifier,
+        title = {
+            Text(
+                text = stringResource(R.string.umar_masjid_maktab),
+                modifier = Modifier.padding(start = 6.dp),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 20.sp,
+            )
+        },
+        navigationIcon = {
             Image(
                 painter = painterResource(id = R.drawable.umar_masjid_ic_ts),
                 contentDescription = "Umar Masjid Logo",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .padding(start = 10.dp)
                     .size(38.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(0.1f))
-                    .graphicsLayer(
-                        scaleX = 1.4f,
+                    .background(Color.Gray.copy(0.1f))
+                    .graphicsLayer {
+                        scaleX = 1.4f
                         scaleY = 1.4f
-                    )
+                    },
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
             )
-
-            Text(
-                text = stringResource(R.string.umar_masjid_maktab),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-                fontSize = 20.sp,
-            )
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            // Notification Bell with Material 3 BadgedBox
-            IconButton(
-                onClick = onSyncClick,
-                modifier = Modifier.size(40.dp),
+        },
+        actions = {
+            Row(
+                modifier = Modifier.padding(end = 8.dp)
             ) {
-                BadgedBox(
-                    badge = {
-                        if (pendingSyncCount > 0) {
-                            Badge(
-                                containerColor = Color(0xFFFF3B30),
-                                contentColor = Color.White,
-                            ) {
-                                Text(
-                                    text = if (pendingSyncCount > 99) "99+" else pendingSyncCount.toString(),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
+                IconButton(
+                    onClick = onSyncClick,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    BadgedBox(
+                        badge = {
+                            if (pendingSyncCount > 0) {
+                                Badge(
+                                    containerColor = MaterialTheme.colorScheme.error,
+                                    contentColor = MaterialTheme.colorScheme.onError,
+                                ) {
+                                    Text(
+                                        text = if (pendingSyncCount > 99) "99+" else pendingSyncCount.toString(),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
                             }
                         }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Notifications,
+                            contentDescription = "Sync & Activity",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp),
+                        )
                     }
+                }
+
+                IconButton(
+                    onClick = onSettingsClick,
+                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Sync & Activity",
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp),
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
-
-            // Settings Action Button
-            IconButton(
-                onClick = onSettingsClick,
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings",
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
-    }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    )
 }
-// ─── Islamic Date Banner Component with Low Opacity Watermark ─────────────────
 
 
 @Composable
 fun IslamicDateBannerCard(
     islamicDate: IslamicDate,
     modifier: Modifier = Modifier,
-    isDarkTheme: Boolean = com.example.umarmasjid.ui.theme.LocalIsDarkTheme.current,
 ) {
-    val displayHijri = islamicDate.hijriDate
-
-    val displayGregorian = islamicDate.gregorianDate
-
-    // Exact color palette from your Dark and Light screenshots
-    val cardBackgroundColor = if (isDarkTheme) {
-        Color(0xFF0D3323) // Deep emerald green
-    } else {
-        Color(0xFFF6F9EE) // Soft cream/sage tint
-    }
-
-    val cardBorder = if (isDarkTheme) {
-        BorderStroke(1.dp, Color(0xFF1F543D))
-    } else {
-        BorderStroke(1.dp, Color(0xFFE6EEDF))
-    }
-
-    val iconCircleBg = if (isDarkTheme) {
-        Color(0xFF154D36) // Circular badge visible in dark mode
-    } else {
-        Color.Transparent
-    }
-
-    val iconTint = if (isDarkTheme) {
-        Color.White
-    } else {
-        Color(0xFF0F5338)
-    }
-
-    val labelColor = if (isDarkTheme) {
-        Color(0xFF5CE1A6) // Mint green
-    } else {
-        Color(0xFF285A43) // Forest green
-    }
-
-    val hijriTextColor = if (isDarkTheme) {
-        Color.White
-    } else {
-        Color(0xFF0E4D34) // Bold dark emerald
-    }
-
-    val gregorianTextColor = if (isDarkTheme) {
-        Color(0xFF8AB5A2) // Muted sage grey-green
-    } else {
-        Color(0xFF386952) // Medium forest green
-    }
-
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        border = cardBorder,
         colors = CardDefaults.cardColors(
-            containerColor = cardBackgroundColor,
+            containerColor = MaterialTheme.colorScheme.surface,
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp,
+        ),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min),
+            contentAlignment = Alignment.Center
         ) {
-            // Decorative mosque illustration aligned to right with smooth left-fade
             Image(
                 painter = painterResource(R.drawable.masjid_banner),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd,
-                // No colorFilter needed since your asset colors are already a natural green tint
+                alignment = Alignment.CenterEnd,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight()
-                    // Simplify by dropping Offscreen compositing strategy unless strictly necessary,
-                    // or keep it clean with a direct alpha modifier:
-                    .alpha(if (isDarkTheme) 0.35f else 0.20f)
+                    .width(150.dp)
+                    .alpha(0.2f)
                     .drawWithContent {
                         drawContent()
                         // Fades out the left edge of the banner image smoothly
@@ -258,68 +205,35 @@ fun IslamicDateBannerCard(
                         )
                     }
             )
-            // Foreground content
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 16.dp,
-                    ),
+                    .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Calendar Icon with Dark Mode Circular Container
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(iconCircleBg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        // Replace with painterResource(R.drawable.ic_calendar) if you have a custom vector
-                        imageVector = Icons.Outlined.DateRange,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-
                 Column(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.islamic_date),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontSize = 13.sp,
-                        ),
-                        fontWeight = FontWeight.Medium,
-                        color = labelColor,
-                    )
-
-                    Text(
-                        text = displayHijri,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 18.sp,
-                        ),
+                        text = islamicDate.hijriDate,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = hijriTextColor,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
 
                     Text(
-                        text = displayGregorian,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 13.sp,
-                        ),
-                        fontWeight = FontWeight.Normal,
-                        color = gregorianTextColor,
+                        text = islamicDate.gregorianDate,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
     }
 }
+
 // ------------------------------------------------------------------------
 // 5-COLUMN EDGE-TO-EDGE PRAYER TIMES HAIRLINE GRID
 // ------------------------------------------------------------------------
@@ -355,18 +269,6 @@ fun PrayerTimesHairlineGrid(prayers: List<PrayerTime>) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(cellBrush)
-                    .drawWithContent {
-                        drawContent()
-                        if (isActive) {
-                            drawLine(
-                                color = accentColor,
-                                start = androidx.compose.ui.geometry.Offset(0f, 0f),
-                                end = androidx.compose.ui.geometry.Offset(size.width, 0f),
-                                strokeWidth = 1.dp.toPx()
-                            )
-                        }
-                    }
                     .padding(vertical = 16.dp, horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -397,7 +299,7 @@ fun PrayerTimesHairlineGrid(prayers: List<PrayerTime>) {
                     text = prayer.name,
                     color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Bold,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -471,7 +373,6 @@ fun PrayerTimesCard(
     Column(modifier = modifier.fillMaxWidth()) {
         MonospaceSectionHeader(
             title = "PRAYER TIMES",
-            sectionIndex = "01",
             trailingText = locationName.uppercase(),
             trailingColor = MaterialTheme.colorScheme.primary,
             showPulseDot = true
@@ -496,7 +397,6 @@ fun QuickActionsSection(
     Column(modifier = modifier.fillMaxWidth()) {
         MonospaceSectionHeader(
             title = "QUICK ACTIONS",
-            sectionIndex = "02"
         )
 
         Column(
@@ -520,12 +420,12 @@ fun QuickActionsSection(
                 )
                 VerticalDivider(thickness = 1.dp, color = dividerColor)
                 QuickActionCard(
-                    title = stringResource(R.string.mark_attendance),
-                    subtitle = "DAILY ROLL",
-                    icon = Icons.Default.EventAvailable,
-                    iconBackgroundColor = FeatureColors.Attendance.container,
-                    iconTintColor = FeatureColors.Attendance.content,
-                    onClick = onAttendanceClick,
+                    title = stringResource(R.string.record_fee),
+                    subtitle = "LEDGER ENTRY",
+                    icon = Icons.Default.AccountBalanceWallet,
+                    iconBackgroundColor = FeatureColors.RecordFee.container,
+                    iconTintColor = FeatureColors.RecordFee.content,
+                    onClick = onFeesClick,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -536,12 +436,12 @@ fun QuickActionsSection(
                     .height(IntrinsicSize.Min)
             ) {
                 QuickActionCard(
-                    title = stringResource(R.string.record_fee),
-                    subtitle = "LEDGER ENTRY",
-                    icon = Icons.Default.AccountBalanceWallet,
-                    iconBackgroundColor = FeatureColors.RecordFee.container,
-                    iconTintColor = FeatureColors.RecordFee.content,
-                    onClick = onFeesClick,
+                    title = stringResource(R.string.mark_attendance),
+                    subtitle = "DAILY ROLL",
+                    icon = Icons.Default.EventAvailable,
+                    iconBackgroundColor = FeatureColors.Attendance.container,
+                    iconTintColor = FeatureColors.Attendance.content,
+                    onClick = onAttendanceClick,
                     modifier = Modifier.weight(1f)
                 )
                 VerticalDivider(thickness = 1.dp, color = dividerColor)
@@ -574,13 +474,13 @@ private fun QuickActionCard(
         modifier = modifier
             .fillMaxHeight()
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 16.dp),
+            .padding(horizontal = 10.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(38.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(iconBackgroundColor),
             contentAlignment = Alignment.Center
@@ -589,7 +489,7 @@ private fun QuickActionCard(
                 imageVector = icon,
                 contentDescription = title,
                 tint = iconTintColor,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
 
@@ -600,17 +500,18 @@ private fun QuickActionCard(
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 lineHeight = 16.sp,
+                letterSpacing = (-0.2).sp,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 9.sp,
+                fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.sp,
                 fontWeight = FontWeight.Medium,
@@ -638,11 +539,12 @@ fun StudentOverviewSection(
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val surfaceColor = MaterialTheme.colorScheme.surface
 
-    Column(modifier = modifier.fillMaxWidth().clickable { onViewStudentsClick() }) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onViewStudentsClick() }) {
         MonospaceSectionHeader(
             title = "STUDENT OVERVIEW",
-            sectionIndex = "03",
-            trailingText = "LIVE SYNC",
             trailingColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -693,7 +595,6 @@ fun StudentOverviewSection(
                 Text(
                     text = "$presentRate Attendance Marked Today",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -731,22 +632,82 @@ private fun PulseStatColumn(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            fontSize = 18.sp, // Scaled down from headlineSmall (24sp)
+            fontSize = 14.sp, // Scaled down from headlineSmall (24sp)
             lineHeight = 20.sp, // Tighter line height for wrapped text
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold,
             maxLines = 2, // Allows wrapping when data strings are long (e.g. "100.0% rate")
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = trailingText,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.sp,
-            lineHeight = 12.sp,
-            color = trailingColor,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeTopBarPreview() {
+    UmarMasjidTheme {
+        HomeTopBar(
+            onSettingsClick = {},
+            onSyncClick = {},
+            pendingSyncCount = 3,
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun IslamicDateBannerCardPreview() {
+    UmarMasjidTheme() {
+        IslamicDateBannerCard(
+            islamicDate = IslamicDate(
+                hijriDate = "14 Shawwal 1446",
+                gregorianDate = "14 Apr 2025 • Monday",
+            ),
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PrayerTimesCardPreview() {
+    UmarMasjidTheme() {
+        PrayerTimesCard(
+            modifier = Modifier.padding(16.dp),
+            prayerTimes = listOf(
+                PrayerTime("Fajr", "04:57 AM", isNext = true),
+                PrayerTime("Dhuhr", "11:50 AM"),
+                PrayerTime("Asr", "03:48 PM"),
+                PrayerTime("Maghrib", "05:25 PM"),
+                PrayerTime("Isha", "06:43 PM"),
+            ),
+            locationName = "Lucknow"
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun QuickActionsSectionPreview() {
+    UmarMasjidTheme() {
+        QuickActionsSection(
+            modifier = Modifier,
+        onAddStudentClick = {},
+        onAttendanceClick = {},
+        onFeesClick = {},
+        onReportsClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun StudentOverviewSectionPreview() {
+    UmarMasjidTheme() {
+        StudentOverviewSection(
+            stats= DashboardStats(),
+            onViewStudentsClick = {},
+        modifier = Modifier,
         )
     }
 }

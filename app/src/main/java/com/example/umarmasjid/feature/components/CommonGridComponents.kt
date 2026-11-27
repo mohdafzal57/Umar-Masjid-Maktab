@@ -20,73 +20,101 @@ import androidx.compose.ui.unit.sp
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun MonospaceSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
-    sectionIndex: String = "00",
     trailingText: String? = null,
     trailingColor: Color = MaterialTheme.colorScheme.primary,
-    showPulseDot: Boolean = false
+    showPulseDot: Boolean = false,
 ) {
-    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    
-    Column(modifier = modifier.fillMaxWidth()) {
-        HorizontalDivider(thickness = 1.dp, color = dividerColor)
+    val colorScheme = MaterialTheme.colorScheme
+
+    val backgroundColor = colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    val dividerColor = colorScheme.outlineVariant.copy(alpha = 0.5f)
+
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = dividerColor
+        )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(surfaceVariant)
+                .background(backgroundColor)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Section title
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(colorScheme.primary)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+
+                Spacer(Modifier.width(8.dp))
+
                 Text(
-                    text = "$sectionIndex / ${title.uppercase()}",
-                    color = MaterialTheme.colorScheme.onBackground,
+                    text = title.uppercase(),
+                    color = colorScheme.onSurface,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.6.sp
+                    letterSpacing = 1.2.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            if (trailingText != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            // Trailing text
+            if (!trailingText.isNullOrBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     if (showPulseDot) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Location",
+                            contentDescription = null,
                             modifier = Modifier.size(14.dp),
-                            tint = trailingColor,
+                            tint = trailingColor
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+
+                        Spacer(Modifier.width(6.dp))
                     }
+
                     Text(
                         text = trailingText,
                         color = trailingColor,
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
-                        letterSpacing = 1.4.sp,
-                        fontWeight = FontWeight.SemiBold
+                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = dividerColor)
+
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = dividerColor
+        )
     }
 }

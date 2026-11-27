@@ -100,7 +100,6 @@ internal fun ReportScreenContent(
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
                 com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                     title = "STUDENT ROSTER",
-                    sectionIndex = "04"
                 )
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
             }
@@ -149,8 +148,7 @@ fun ReportKPIDashboard(
     totalStudents: Int,
     todayAttendance: Int,
     monthlyFees: Double,
-    modifier: Modifier = Modifier,
-    sectionIndex: String = "02"
+    modifier: Modifier = Modifier
 ) {
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -168,7 +166,6 @@ fun ReportKPIDashboard(
         // SECTION HEADER ROW
         com.example.umarmasjid.feature.components.MonospaceSectionHeader(
             title = "KPI TELEMETRY",
-            sectionIndex = sectionIndex
         )
 
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
@@ -353,7 +350,6 @@ fun AttendanceTrendChart(
     selectedPeriod: AttendancePeriod,
     onPeriodSelected: (AttendancePeriod) -> Unit,
     modifier: Modifier = Modifier,
-    sectionIndex: String = "03",
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -386,7 +382,6 @@ fun AttendanceTrendChart(
             // Left Title Cell
             com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                 title = "ATTENDANCE TREND",
-                sectionIndex = sectionIndex,
                 modifier = Modifier.weight(1f)
             )
 
