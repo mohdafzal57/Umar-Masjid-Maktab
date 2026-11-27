@@ -1,39 +1,30 @@
 package com.example.umarmasjid.feature.attendance
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,134 +33,160 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
 
 @Composable
 fun AttendanceSummaryCard(
-    presentCount: Int, absentCount: Int, lateCount: Int, totalStudents: Int
+    presentCount: Int,
+    absentCount: Int,
+    lateCount: Int,
+    totalStudents: Int,
 ) {
-    val attendanceRate = remember(
-        presentCount, lateCount, totalStudents
-    ) {
-        if (totalStudents > 0) {
-            (((presentCount + lateCount).toFloat() / totalStudents) * 100).toInt()
-        } else {
-            0
-        }
+    val colorScheme = MaterialTheme.colorScheme
+
+    val attendanceRate = if (totalStudents > 0) {
+        ((presentCount + lateCount) * 100f / totalStudents).toInt()
+    } else {
+        0
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
-    val errorColor = MaterialTheme.colorScheme.error
-
-    val gradientColors = remember(attendanceRate, primaryColor, tertiaryColor, errorColor) {
-        when {
-            attendanceRate >= 85 -> listOf(primaryColor, primaryColor)
-            attendanceRate >= 70 -> listOf(tertiaryColor, tertiaryColor)
-            else -> listOf(errorColor, errorColor)
-        }
+    val rateColor = when {
+        attendanceRate >= 85 -> colorScheme.primary
+        attendanceRate >= 70 -> colorScheme.tertiary
+        else -> colorScheme.error
     }
 
     val animatedRate by animateIntAsState(
-        targetValue = attendanceRate, animationSpec = tween(
-            durationMillis = 1500, easing = FastOutSlowInEasing
-        ), label = "RateTicker"
+        targetValue = attendanceRate,
+        animationSpec = tween(
+            durationMillis = 1500,
+            easing = FastOutSlowInEasing
+        ),
+        label = "AttendanceRate"
     )
 
-    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    val dividerColor = colorScheme.outlineVariant.copy(alpha = 0.5f)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(colorScheme.background)
+            .border(1.dp, dividerColor)
     ) {
-        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-            title = "ATTENDANCE OVERVIEW",
-        )
-
+        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .border(1.dp, outlineVariant)
+                .background(colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(colorScheme.primary)
+            )
+
+            Spacer(Modifier.width(8.dp))
+
+            Text(
+                text = "ATTENDANCE OVERVIEW",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp
+                ),
+                color = colorScheme.onSurface,
+                maxLines = 1
+            )
+        }
+
+        HorizontalDivider(color = dividerColor)
+
+        // Summary statistics and gauge
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(0.72f)
+                modifier = Modifier.weight(0.72f),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // TOTAL
-                Column(
-                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("TOTAL", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text("$totalStudents", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
-                }
-                
-                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
+                AttendanceStat(
+                    label = "TOTAL",
+                    value = totalStudents,
+                    modifier = Modifier.weight(1f)
+                )
 
-                // P
-                Column(
-                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("P", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text("$presentCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                }
+                VerticalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = dividerColor
+                )
 
-                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
+                AttendanceStat(
+                    label = "P",
+                    value = presentCount,
+                    color = colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
 
-                // A
-                Column(
-                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("A", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text("$absentCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
-                }
+                VerticalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = dividerColor
+                )
 
-                androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.padding(vertical = 12.dp))
+                AttendanceStat(
+                    label = "A",
+                    value = absentCount,
+                    color = colorScheme.error,
+                    modifier = Modifier.weight(1f)
+                )
 
-                // L
-                Column(
-                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("L", style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text("$lateCount", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.tertiary)
-                }
+                VerticalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = dividerColor
+                )
+
+                AttendanceStat(
+                    label = "L",
+                    value = lateCount,
+                    color = colorScheme.tertiary,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
-            androidx.compose.material3.VerticalDivider(
-                thickness = 1.dp,
-                color = outlineVariant,
+            VerticalDivider(
+                color = dividerColor,
                 modifier = Modifier.fillMaxHeight()
             )
 
             Box(
-                modifier = Modifier.weight(0.28f).fillMaxHeight(),
+                modifier = Modifier
+                    .weight(0.28f)
+                    .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
                 CompactArcGauge(
                     percentage = attendanceRate / 100f,
-                    colors = gradientColors,
+                    colors = listOf(rateColor, rateColor),
                     modifier = Modifier.size(64.dp),
                     strokeWidth = 6.dp
                 ) {
                     Text(
                         text = "$animatedRate%",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.ExtraBold
                         ),
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = colorScheme.onSurface
                     )
                 }
             }
@@ -178,8 +195,38 @@ fun AttendanceSummaryCard(
 }
 
 
+@Composable
+private fun AttendanceStat(
+    label: String,
+    value: Int,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface
+) {
+    Column(
+        modifier = modifier.padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = 1.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
+        Spacer(Modifier.height(8.dp))
 
+        Text(
+            text = value.toString(),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold
+            ),
+            color = color
+        )
+    }
+}
 
 @Composable
 private fun CompactArcGauge(
