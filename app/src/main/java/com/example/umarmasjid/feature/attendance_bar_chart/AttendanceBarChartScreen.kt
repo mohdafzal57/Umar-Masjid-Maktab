@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
@@ -64,30 +66,35 @@ import java.util.Locale
 fun AttendanceBarChartScreen(
     modifier: Modifier = Modifier,
     viewModel: AttendanceBarChartViewModel = hiltViewModel(),
+    onBack: () -> Unit = {}
 ) {
-    // 1. Lifecycle-aware state collection
     val attendanceList by viewModel.attendanceState.collectAsStateWithLifecycle()
-
-    // 2. Memoize date formatting & list mapping so they don't re-run on every recomposition
     val currentMonthName = remember {
         SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
     }
+    
     val statusList = remember(attendanceList) {
         attendanceList.map { it.attendanceStatus }
     }
 
-    // 3. Surface provides the automatic Dark/Light background & content color
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground
-    ) {
+    Scaffold(
+        topBar = {
+            com.example.umarmasjid.feature.components.TopLevelTopAppBar(
+                title = "Attendance History",
+                navigationIcon = {
+                    androidx.compose.material3.IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-            contentAlignment = Alignment.Center
+                .padding(paddingValues),
+            contentAlignment = Alignment.TopCenter
         ) {
             Crossfade(
                 targetState = statusList.isEmpty(),
@@ -111,46 +118,32 @@ private fun EmptyAttendanceState(
     monthName: String,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        )
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+
+    Column(
+        modifier = modifier.fillMaxWidth()
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                .background(surfaceVariant)
+                .padding(horizontal = 14.dp, vertical = 24.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Outlined.DateRange,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             Text(
-                text = "No Attendance Data",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "There are no attendance records logged for $monthName yet.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                text = "[ NO ATTENDANCE FOR ${monthName.uppercase()} ]",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
             )
         }
+        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -160,15 +153,14 @@ fun AttendanceBarChart(
     monthName: String,
     modifier: Modifier = Modifier
 ) {
-    // 1. Adaptive Dark / Light Mode Palette
     val presentColor = MaterialTheme.colorScheme.primary
     val lateColor = MaterialTheme.colorScheme.tertiary
     val absentColor = MaterialTheme.colorScheme.error
-    val gridLineColor = MaterialTheme.colorScheme.outlineVariant
+    val gridLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val labelTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    // 2. Memoized Summary Calculations
     val (presentDays, lateDays, absentDays) = remember(attendanceData) {
         Triple(
             attendanceData.count { it == AttendanceStatus.PRESENT },
@@ -178,7 +170,6 @@ fun AttendanceBarChart(
     }
     val totalDays = attendanceData.size
 
-    // 3. Interactive & Animation State
     var selectedDayIndex by remember { mutableStateOf<Int?>(null) }
     val animationProgress = remember { Animatable(0f) }
 
@@ -193,130 +184,91 @@ fun AttendanceBarChart(
 
     val textMeasurer = rememberTextMeasurer()
 
-    ElevatedCard(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(
+        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+            title = "MONTHLY ATTENDANCE",
+            trailingText = monthName.uppercase(),
+            trailingColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        // Interactive Selection Banner
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .height(48.dp)
+                .background(surfaceVariant)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            // Header Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Attendance Overview",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = monthName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+            if (selectedDayIndex != null && selectedDayIndex in attendanceData.indices) {
+                val day = selectedDayIndex!! + 1
+                val status = attendanceData[selectedDayIndex!!]
+                val statusColor = when (status) {
+                    AttendanceStatus.PRESENT -> presentColor
+                    AttendanceStatus.LATE -> lateColor
+                    AttendanceStatus.ABSENT -> absentColor
                 }
 
-                // Attendance Percentage Badge
-                val attendanceRate = if (totalDays > 0) {
-                    ((presentDays + (lateDays * 0.5f)) / totalDays * 100).toInt()
-                } else 0
-
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .background(statusColor, CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "$attendanceRate% Rate",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        text = "DAY $day / ${status.name.uppercase()}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        ),
+                        color = statusColor
                     )
                 }
+            } else {
+                Text(
+                    text = "[ TAP BAR TO INSPECT ]",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        letterSpacing = 1.2.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
             }
+        }
+        HorizontalDivider(thickness = 1.dp, color = gridLineColor)
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Interactive Selection Banner (Fixed height prevents layout jump)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(36.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (selectedDayIndex != null && selectedDayIndex in attendanceData.indices) {
-                    val day = selectedDayIndex!! + 1
-                    val status = attendanceData[selectedDayIndex!!]
-                    val statusColor = when (status) {
-                        AttendanceStatus.PRESENT -> presentColor
-                        AttendanceStatus.LATE -> lateColor
-                        AttendanceStatus.ABSENT -> absentColor
-                    }
-
-                    Surface(
-                        color = statusColor.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .background(statusColor, CircleShape)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Day $day: ${status.name}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = statusColor,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        text = "Tap any bar to inspect day details",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // 4. Pure Canvas Chart (Bars, Gridlines, and X-Axis Labels)
+        // Pure Canvas Chart
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+        ) {
             if (attendanceData.isEmpty()) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No attendance records for $monthName",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "[ NO RECORDS ]",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            letterSpacing = 1.5.sp
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
                 Canvas(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
+                        .fillMaxSize()
                         .pointerInput(attendanceData) {
                             detectTapGestures { tapOffset ->
                                 val slotWidth = size.width / attendanceData.size.toFloat()
@@ -337,12 +289,11 @@ fun AttendanceBarChart(
 
                     val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
 
-                    // Horizontal reference lines (Present = 90%, Late = 55% height)
                     val guideLevels = listOf(0.1f, 0.45f)
                     guideLevels.forEach { fraction ->
                         val y = chartAreaHeight * fraction
                         drawLine(
-                            color = gridLineColor.copy(alpha = 0.6f),
+                            color = gridLineColor,
                             start = Offset(0f, y),
                             end = Offset(size.width, y),
                             strokeWidth = 1.dp.toPx(),
@@ -350,17 +301,15 @@ fun AttendanceBarChart(
                         )
                     }
 
-                    // Draw each day's bar and label
                     attendanceData.forEachIndexed { index, status ->
                         val isSelected = index == selectedDayIndex
 
-                        // Highlight column background if selected
                         if (isSelected) {
                             drawRoundRect(
                                 color = highlightColor,
                                 topLeft = Offset(index * slotWidth, 0f),
                                 size = Size(slotWidth, chartAreaHeight),
-                                cornerRadius = CornerRadius(6.dp.toPx())
+                                cornerRadius = CornerRadius(0f)
                             )
                         }
 
@@ -376,30 +325,19 @@ fun AttendanceBarChart(
                             AttendanceStatus.ABSENT -> 0.15f
                         }
 
-                        val barHeight =
-                            chartAreaHeight * targetHeightFactor * animationProgress.value
+                        val barHeight = chartAreaHeight * targetHeightFactor * animationProgress.value
                         val barWidth = (slotWidth * 0.65f).coerceAtLeast(3.dp.toPx())
                         val barX = index * slotWidth + (slotWidth - barWidth) / 2f
                         val barTopY = chartAreaHeight - barHeight
 
-                        // Draw Bar
                         drawRoundRect(
-                            color = if (selectedDayIndex == null || isSelected) {
-                                baseColor
-                            } else {
-                                baseColor.copy(alpha = 0.4f) // Dim unselected bars when one is active
-                            },
+                            color = if (selectedDayIndex == null || isSelected) baseColor else baseColor.copy(alpha = 0.4f),
                             topLeft = Offset(barX, barTopY),
                             size = Size(barWidth, barHeight),
-                            cornerRadius = CornerRadius(4.dp.toPx())
+                            cornerRadius = CornerRadius(0f)
                         )
 
-                        // Smart X-Axis Labeling: Avoid overlapping on 30-day months
-                        val shouldShowLabel = totalDays <= 15 ||
-                                index == 0 ||
-                                (index + 1) % 5 == 0 ||
-                                index == totalDays - 1 ||
-                                isSelected
+                        val shouldShowLabel = totalDays <= 15 || index == 0 || (index + 1) % 5 == 0 || index == totalDays - 1 || isSelected
 
                         if (shouldShowLabel) {
                             val labelText = "${index + 1}"
@@ -407,17 +345,13 @@ fun AttendanceBarChart(
                                 text = labelText,
                                 style = TextStyle(
                                     fontSize = 10.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) {
-                                        baseColor
-                                    } else {
-                                        labelTextColor
-                                    }
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) baseColor else labelTextColor
                                 )
                             )
 
-                            val textX =
-                                index * slotWidth + (slotWidth - textLayoutResult.size.width) / 2f
+                            val textX = index * slotWidth + (slotWidth - textLayoutResult.size.width) / 2f
                             val textY = chartAreaHeight + 8.dp.toPx()
 
                             drawText(
@@ -427,42 +361,38 @@ fun AttendanceBarChart(
                         }
                     }
 
-                    // Solid Baseline
                     drawLine(
                         color = gridLineColor,
                         start = Offset(0f, chartAreaHeight),
                         end = Offset(size.width, chartAreaHeight),
-                        strokeWidth = 1.5.dp.toPx()
+                        strokeWidth = 1.dp.toPx()
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider(thickness = 1.dp, color = gridLineColor)
 
-            // 5. Combined Summary & Legend Chips
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                SummaryLegendChip(
-                    color = presentColor,
-                    label = "Present",
-                    count = presentDays
-                )
-                SummaryLegendChip(
-                    color = lateColor,
-                    label = "Late",
-                    count = lateDays
-                )
-                SummaryLegendChip(
-                    color = absentColor,
-                    label = "Absent",
-                    count = absentDays
-                )
+        // Summary & Legend Chips
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                .background(surfaceVariant),
+        ) {
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
+                SummaryLegendChip(color = presentColor, label = "PRESENT", count = presentDays)
+            }
+            androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = gridLineColor, modifier = Modifier.fillMaxHeight())
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
+                SummaryLegendChip(color = lateColor, label = "LATE", count = lateDays)
+            }
+            androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = gridLineColor, modifier = Modifier.fillMaxHeight())
+            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
+                SummaryLegendChip(color = absentColor, label = "ABSENT", count = absentDays)
             }
         }
+        HorizontalDivider(thickness = 1.dp, color = gridLineColor)
     }
 }
 
@@ -472,31 +402,34 @@ private fun SummaryLegendChip(
     label: String,
     count: Int
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .background(color = color, shape = CircleShape)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(color = color)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    letterSpacing = 1.sp
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = "$count days",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
         }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "$count",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }

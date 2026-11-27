@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,7 +36,9 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -69,6 +75,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.umarmasjid.domain.repository.AuthState
@@ -87,15 +94,9 @@ fun SettingsScreen(
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     val darkThemeConfig by viewModel.darkThemeConfig.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var showThemeDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
-    /***
-     * You use it when you need to:
-     * Pick an image from gallery
-     * Request runtime permissions
-     * Open camera
-     * Open another activity and get data back
-     * Use system contracts (files, contacts, etc.)*/
     val contactPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -106,7 +107,6 @@ fun SettingsScreen(
         }
     }
 
-    // Generic launcher for different file types
     val createDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("*/*")
     ) { uri: Uri? ->
@@ -143,6 +143,60 @@ fun SettingsScreen(
         }
     }
 
+    SettingsScreenContent(
+        darkThemeConfig = darkThemeConfig,
+        uiState = uiState,
+        importState = importState,
+        showThemeDialog = showThemeDialog,
+        showLogoutDialog = showLogoutDialog,
+        onShowThemeDialogChange = { showThemeDialog = it },
+        onShowLogoutDialogChange = { showLogoutDialog = it },
+        onBack = onBack,
+        onExportCsv = { viewModel.exportAsCsv() },
+        onExportVcf = { viewModel.exportAsVcf() },
+        onImportFromContacts = {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                viewModel.importStudentsFromContacts(context)
+            } else {
+                contactPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            }
+        },
+        onLogout = { viewModel.logout() },
+        onThemeConfigSelected = {
+            viewModel.setDarkThemeConfig(it)
+            showThemeDialog = false
+        }
+    )
+
+    if (importState is ImportUiState.ShowContactPicker) {
+        val contacts = (importState as ImportUiState.ShowContactPicker).contacts
+        ContactPickerDialog(
+            contacts = contacts,
+            onDismiss = { viewModel.resetImportState() },
+            onConfirm = { selectedContacts ->
+                viewModel.addSelectedStudents(selectedContacts)
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreenContent(
+    darkThemeConfig: com.example.umarmasjid.core.data.preferences.DarkThemeConfig,
+    uiState: SettingsUiState,
+    importState: ImportUiState,
+    showThemeDialog: Boolean,
+    showLogoutDialog: Boolean,
+    onShowThemeDialogChange: (Boolean) -> Unit,
+    onShowLogoutDialogChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onExportCsv: () -> Unit,
+    onExportVcf: () -> Unit,
+    onImportFromContacts: () -> Unit,
+    onLogout: () -> Unit,
+    onThemeConfigSelected: (com.example.umarmasjid.core.data.preferences.DarkThemeConfig) -> Unit
+) {
     Scaffold(
         topBar = {
             com.example.umarmasjid.feature.components.TopLevelTopAppBar(
@@ -159,55 +213,40 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                 title = "DATA MANAGEMENT",
-                sectionIndex = "01"
             )
 
             SettingsItem(
                 title = "Download as CSV (Excel)",
                 description = "Export all students as a spreadsheet file",
                 icon = Icons.Default.Description,
-                onClick = { viewModel.exportAsCsv() },
+                onClick = onExportCsv,
                 isLoading = uiState is SettingsUiState.Loading
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             SettingsItem(
                 title = "Download as VCF (Contacts)",
                 description = "Export all students as a contact card file",
-                icon = Icons.Default.Download, // Changed from Vcard which might not exist in standard Icons
-                onClick = { viewModel.exportAsVcf() },
+                icon = Icons.Default.Download,
+                onClick = onExportVcf,
                 isLoading = uiState is SettingsUiState.Loading
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             SettingsItem(
                 title = "Import from Contacts",
                 description = "Select multiple contacts to register as students",
                 icon = Icons.Default.Contacts,
-                onClick = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
-                        viewModel.importStudentsFromContacts(context)
-                    } else {
-                        contactPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                    }
-                },
+                onClick = onImportFromContacts,
                 isLoading = importState is ImportUiState.Loading
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "App Information",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
+            com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                title = "APP INFORMATION",
             )
             
             SettingsItem(
@@ -217,11 +256,9 @@ fun SettingsScreen(
                     com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT -> "Light"
                     com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK -> "Dark"
                 },
-                icon = androidx.compose.material.icons.Icons.Default.Palette,
-                onClick = { showThemeDialog = true }
+                icon = Icons.Default.Palette,
+                onClick = { onShowThemeDialogChange(true) }
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             SettingsItem(
                 title = "Version",
@@ -230,38 +267,87 @@ fun SettingsScreen(
                 onClick = { /* Info action */ }
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
             SettingsItem(
                 title = "Logout",
                 description = "Sign out of your account",
                 icon = Icons.Default.Logout,
-                onClick = {
-                    viewModel.logout()
-                }
+                onClick = { onShowLogoutDialogChange(true) }
             )
+
+            Spacer(modifier = Modifier.height(48.dp))
         }
     }
 
     if (showThemeDialog) {
         ThemeSelectionDialog(
             currentConfig = darkThemeConfig,
-            onDismiss = { showThemeDialog = false },
-            onConfigSelected = {
-                viewModel.setDarkThemeConfig(it)
-                showThemeDialog = false
-            }
+            onDismiss = { onShowThemeDialogChange(false) },
+            onConfigSelected = onThemeConfigSelected
         )
     }
 
-    if (importState is ImportUiState.ShowContactPicker) {
-        val contacts = (importState as ImportUiState.ShowContactPicker).contacts
-        ContactPickerDialog(
-            contacts = contacts,
-            onDismiss = { viewModel.resetImportState() },
-            onConfirm = { selectedContacts ->
-                viewModel.addSelectedStudents(selectedContacts)
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { onShowLogoutDialogChange(false) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RectangleShape,
+            title = {
+                Text(
+                    text = "Confirm Logout",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to sign out of your account?",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onLogout()
+                        onShowLogoutDialogChange(false)
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                    shape = RectangleShape
+                ) {
+                    Text("Logout")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onShowLogoutDialogChange(false) },
+                    shape = RectangleShape
+                ) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
+                }
             }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsScreenContentPreview() {
+    MaterialTheme {
+        SettingsScreenContent(
+            darkThemeConfig = com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK,
+            uiState = SettingsUiState.Idle,
+            importState = ImportUiState.Idle,
+            showThemeDialog = false,
+            showLogoutDialog = false,
+            onShowThemeDialogChange = {},
+            onShowLogoutDialogChange = {},
+            onBack = {},
+            onExportCsv = {},
+            onExportVcf = {},
+            onImportFromContacts = {},
+            onLogout = {},
+            onThemeConfigSelected = {}
         )
     }
 }
@@ -406,47 +492,79 @@ fun SettingsItem(
     onClick: () -> Unit,
     isLoading: Boolean = false
 ) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = !isLoading,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        ),
-        shape = MaterialTheme.shapes.large
-    ) {
-        ListItem(
-            headlineContent = { 
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .background(MaterialTheme.colorScheme.background)
+                .clickable(enabled = !isLoading, onClick = onClick),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(surfaceVariant)
+                        .border(1.dp, outlineVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+
+            androidx.compose.material3.VerticalDivider(
+                thickness = 1.dp,
+                color = outlineVariant,
+                modifier = Modifier.fillMaxHeight()
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
                 Text(
-                    text = title, 
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                ) 
-            },
-            supportingContent = { 
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = description,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        letterSpacing = 0.5.sp
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                ) 
-            },
-            leadingContent = {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                } else {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+                )
+            }
+        }
+        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
     }
 }
 
@@ -469,38 +587,107 @@ fun ThemeSelectionDialog(
     onDismiss: () -> Unit,
     onConfigSelected: (com.example.umarmasjid.core.data.preferences.DarkThemeConfig) -> Unit
 ) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { androidx.compose.material3.Text("Select Theme") },
-        text = {
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.background,
+            shape = RectangleShape,
+            border = androidx.compose.foundation.BorderStroke(1.dp, outlineVariant)
+        ) {
             Column {
+                com.example.umarmasjid.feature.components.MonospaceSectionHeader(
+                    title = "SELECT THEME",
+                )
+                
                 val options = listOf(
                     com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM to "System default",
                     com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT to "Light",
                     com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK to "Dark"
                 )
-                options.forEach { (config, title) ->
+                options.forEachIndexed { index, (config, title) ->
+                    val isSelected = currentConfig == config
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onConfigSelected(config) }
-                            .padding(vertical = 12.dp),
+                            .height(IntrinsicSize.Min)
+                            .background(if (isSelected) surfaceVariant else MaterialTheme.colorScheme.background)
+                            .clickable { onConfigSelected(config) },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        androidx.compose.material3.RadioButton(
-                            selected = currentConfig == config,
-                            onClick = { onConfigSelected(config) }
+                        Box(
+                            modifier = Modifier
+                                .width(56.dp)
+                                .fillMaxHeight()
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else outlineVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                        
+                        androidx.compose.material3.VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
+                        
+                        Text(
+                            text = title.uppercase(),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                letterSpacing = 1.sp
+                            ),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 16.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        androidx.compose.material3.Text(title)
+                    }
+                    if (index < options.lastIndex) {
+                        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+                    }
+                }
+                
+                androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+                
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(MaterialTheme.colorScheme.surface),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable { onDismiss() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "CANCEL",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                androidx.compose.material3.Text("Cancel")
-            }
         }
-    )
+    }
 }

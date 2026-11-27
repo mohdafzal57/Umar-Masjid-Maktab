@@ -190,7 +190,6 @@ fun SearchScreen(
                 item {
                     com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                         title = "SEARCH RESULTS",
-                        sectionIndex = "01"
                     )
                     HorizontalDivider(
                         thickness = 1.dp,

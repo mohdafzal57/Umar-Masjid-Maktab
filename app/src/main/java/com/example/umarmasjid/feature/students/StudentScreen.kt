@@ -109,37 +109,3 @@ fun StudentScreen(
         }
     }
 }
-
-@Composable
-fun shimmerBrush(): Brush {
-    val transition = rememberInfiniteTransition()
-    val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f, // big enough to move across
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = 1000,
-                easing = LinearEasing
-            ),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-
-    return Brush.linearGradient(
-        colors = listOf(
-            Color.LightGray.copy(alpha = 0.6f),
-            Color.Gray.copy(alpha = 0.3f),
-            Color.LightGray.copy(alpha = 0.6f)
-        ),
-        start = Offset(translateAnim - 200f, 0f),
-        end = Offset(translateAnim, 0f)
-    )
-}
-
-@Composable
-fun ShimmerBox(modifier: Modifier) {
-    Box(
-        modifier = modifier
-            .background(shimmerBrush(), shape = RoundedCornerShape(8.dp))
-    )
-}

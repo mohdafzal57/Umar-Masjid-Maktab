@@ -89,7 +89,6 @@ fun StudentsList(
             item {
                 com.example.umarmasjid.feature.components.MonospaceSectionHeader(
                     title = "STUDENT LIST",
-                    sectionIndex = "01"
                 )
                 HorizontalDivider(
                     thickness = 1.dp,

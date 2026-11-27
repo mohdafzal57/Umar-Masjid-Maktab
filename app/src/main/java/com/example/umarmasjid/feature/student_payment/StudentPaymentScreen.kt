@@ -106,6 +106,7 @@ fun StudentPaymentScreen(
 ) {
     val sheetState = rememberBottomSheetState(SheetValue.Hidden)
     var showAddPaymentSheet by remember { mutableStateOf(false) }
+    var paymentToDelete by remember { mutableStateOf<PaymentEntity?>(null) }
 
     val student = uiState.student
     val existingPayments = uiState.payments
@@ -158,13 +159,7 @@ fun StudentPaymentScreen(
                 contentPadding = PaddingValues(bottom = 96.dp)
             ) {
                 item {
-                    StudentPaymentSummaryCard(
-                        student = student,
-                        payments = existingPayments
-                    )
-                }
-
-                item {
+                    Spacer(modifier = Modifier.height(24.dp))
                     PaymentHistoryHeader(count = existingPayments.size)
                 }
 
@@ -181,7 +176,7 @@ fun StudentPaymentScreen(
                     ) { payment ->
                         PaymentHistoryCard(
                             payment = payment,
-                            onDelete = { onEvent(PaymentEvent.DeletePayment(payment)) }
+                            onDelete = { paymentToDelete = payment }
                         )
                     }
                 }
@@ -207,165 +202,62 @@ fun StudentPaymentScreen(
                     }
                 )
             }
+
+            if (paymentToDelete != null) {
+                val payment = paymentToDelete!!
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { paymentToDelete = null },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    shape = RectangleShape,
+                    title = {
+                        Text(
+                            text = "Delete Payment",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "Are you sure you want to delete this payment? This action cannot be undone.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                onEvent(PaymentEvent.DeletePayment(payment))
+                                paymentToDelete = null
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError
+                            ),
+                            shape = RectangleShape
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { paymentToDelete = null },
+                            shape = RectangleShape
+                        ) {
+                            Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                )
+            }
         }
     }
 }
 
 
-@Composable
-fun StudentPaymentSummaryCard(
-    student: StudentEntity,
-    payments: List<PaymentEntity>
-) {
-    val totalPaid = payments.sumOf { it.amount }
-    val lastPaymentDate = payments.maxByOrNull { it.paymentDate }?.paymentDate
-    val dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy")
-    val currencyFormat = NumberFormat.getCurrencyInstance(Locale.US)
-    val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        com.example.umarmasjid.feature.components.MonospaceSectionHeader(
-            title = "STUDENT SUMMARY",
-            sectionIndex = "01"
-        )
-        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(56.dp)
-                    .fillMaxHeight()
-                    .padding(vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .background(surfaceVariant)
-                        .border(1.dp, outlineVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = student.name.take(1).uppercase(),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            }
-
-            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                Text(
-                    text = student.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = student.phoneNumber,
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .background(surfaceVariant)
-        ) {
-            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
-                PaymentSummaryItem(
-                    title = "Total Paid",
-                    value = currencyFormat.format(totalPaid),
-                    icon = Icons.Default.CurrencyRupee
-                )
-            }
-            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
-            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
-                PaymentSummaryItem(
-                    title = "Payments",
-                    value = "${payments.size}",
-                    icon = Icons.Default.Receipt
-                )
-            }
-            VerticalDivider(thickness = 1.dp, color = outlineVariant, modifier = Modifier.fillMaxHeight())
-            Box(modifier = Modifier.weight(1f).padding(vertical = 12.dp)) {
-                PaymentSummaryItem(
-                    title = "Last Date",
-                    value = lastPaymentDate?.let { dateFormat.format(it) } ?: "--",
-                    icon = Icons.Default.Schedule
-                )
-            }
-        }
-        HorizontalDivider(thickness = 1.dp, color = outlineVariant)
-    }
-}
-
-@Composable
-fun PaymentSummaryItem(
-    title: String,
-    value: String,
-    icon: ImageVector
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = FontFamily.Monospace
-            ),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-    }
-}
 
 @Composable
 fun PaymentHistoryHeader(count: Int) {
     com.example.umarmasjid.feature.components.MonospaceSectionHeader(
         title = "PAYMENT HISTORY",
-        sectionIndex = "02"
+        trailingText = "$count PAYMENTS"
     )
     HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
@@ -465,7 +357,7 @@ fun PaymentHistoryCard(
             ) {
                 Text(
                     text = currencyFormat.format(payment.amount),
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleLarge.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     ),
@@ -476,7 +368,7 @@ fun PaymentHistoryCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = dateFormat.format(payment.paymentDate),
-                    style = MaterialTheme.typography.bodySmall.copy(
+                    style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = FontFamily.Monospace,
                         letterSpacing = 0.5.sp
                     ),
@@ -506,6 +398,48 @@ fun PaymentHistoryCard(
             }
         }
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+fun StudentPaymentScreenPreview() {
+    MaterialTheme {
+        StudentPaymentScreen(
+            uiState = StudentPaymentState(
+                student = StudentEntity(
+                    id = "1",
+                    name = "M. Afzal",
+                    phoneNumber = "9876543210",
+                    enrollmentDate = java.time.LocalDate.now(),
+                    teacherId = "",
+                    createdAt = 0L,
+                    updatedAt = 0L
+                ),
+                payments = listOf(
+                    PaymentEntity(
+                        id = "1",
+                        studentId = "1",
+                        amount = 1000.0,
+                        paymentDate = java.time.LocalDate.now().minusDays(2),
+                        note = null,
+                        createdAt = 0L,
+                        updatedAt = 0L
+                    ),
+                    PaymentEntity(
+                        id = "2",
+                        studentId = "1",
+                        amount = 500.0,
+                        paymentDate = java.time.LocalDate.now().minusMonths(1),
+                        note = "Partial payment",
+                        createdAt = 0L,
+                        updatedAt = 0L
+                    )
+                )
+            ),
+            onEvent = {},
+            onBack = {}
+        )
     }
 }
 
@@ -852,14 +786,14 @@ fun ArtCraftPaymentTopBar(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 16.sp,
+                        fontSize = 18.sp,
                         letterSpacing = 1.5.sp,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
                         text = studentName,
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace
                         ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant

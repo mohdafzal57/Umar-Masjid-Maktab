@@ -152,7 +152,6 @@ fun SyncActivityScreen(
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
                 MonospaceSectionHeader(
                     title = "RECENT ACTIVITY",
-                    sectionIndex = "02"
                 )
                 HorizontalDivider(thickness = 1.dp, color = outlineVariant)
             }
@@ -203,7 +202,6 @@ private fun SyncKPIDashboard(
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
         MonospaceSectionHeader(
             title = "SYNC STATUS",
-            sectionIndex = "01"
         )
         HorizontalDivider(thickness = 1.dp, color = outlineVariant)
 
