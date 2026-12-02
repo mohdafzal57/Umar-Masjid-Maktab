@@ -131,7 +131,7 @@ fun AttendanceScreen(
 
                     item {
                         Spacer(
-                            modifier = Modifier.height(80.dp)
+                            modifier = Modifier.height(18.dp)
                         )
                     }
                 }

@@ -58,6 +58,30 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Create new table without teacher_id
+        db.execSQL("""
+            CREATE TABLE students_new (
+                id TEXT NOT NULL PRIMARY KEY,
+                name TEXT NOT NULL,
+                phone_number TEXT NOT NULL,
+                enrollment_date TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                deleted_at INTEGER
+            )
+        """.trimIndent())
+        
+        // Copy the data over
+        db.execSQL("INSERT INTO students_new (id, name, phone_number, enrollment_date, created_at, updated_at, deleted_at) SELECT id, name, phone_number, enrollment_date, created_at, updated_at, deleted_at FROM students")
+        
+        // Remove old table and rename new one
+        db.execSQL("DROP TABLE students")
+        db.execSQL("ALTER TABLE students_new RENAME TO students")
+    }
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DatabaseModule {
@@ -98,7 +122,7 @@ abstract class DatabaseModule {
                 AppDatabase::class.java,
                 UMAR_MASJID_DATABASE
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
 
         @Provides

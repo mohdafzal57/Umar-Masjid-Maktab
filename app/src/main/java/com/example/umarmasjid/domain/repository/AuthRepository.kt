@@ -18,7 +18,6 @@ sealed interface AuthUiEvent {
 }
 
 interface AuthRepository {
-    val teacherId: String
     val authState: Flow<AuthState>
     val passwordRecovery: StateFlow<Boolean>
     val authEvents: Flow<AuthUiEvent>

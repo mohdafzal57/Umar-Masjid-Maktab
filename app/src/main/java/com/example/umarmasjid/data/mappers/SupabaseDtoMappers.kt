@@ -14,7 +14,6 @@ import java.time.OffsetDateTime
 fun StudentEntity.toDto(): StudentDto {
     return StudentDto(
         id = id,
-        teacherId = teacherId,
         name = name,
         phoneNumber = phoneNumber,
         enrollmentDate = enrollmentDate.toString(), // Produces "YYYY-MM-DD"
@@ -27,7 +26,6 @@ fun StudentEntity.toDto(): StudentDto {
 fun StudentDto.toEntity(): StudentEntity {
     return StudentEntity(
         id = id,
-        teacherId = teacherId,
         name = name,
         phoneNumber = phoneNumber,
         enrollmentDate = LocalDate.parse(enrollmentDate),

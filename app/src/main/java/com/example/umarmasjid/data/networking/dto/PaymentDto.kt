@@ -1,5 +1,7 @@
 package com.example.umarmasjid.data.networking.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,6 +13,7 @@ data class PaymentDto(
     @SerialName("payment_date")
     val paymentDate: String,
     val amount: Double,
+    @EncodeDefault
     val note: String? = null,
     @SerialName("created_at")
     val createdAt: String,       // ISO-8601 string

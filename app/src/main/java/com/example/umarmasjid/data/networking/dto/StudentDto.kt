@@ -6,8 +6,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class StudentDto(
     val id: String,
-    @SerialName("teacher_id")
-    val teacherId: String,
     val name: String,
     @SerialName("phone_number")
     val phoneNumber: String,

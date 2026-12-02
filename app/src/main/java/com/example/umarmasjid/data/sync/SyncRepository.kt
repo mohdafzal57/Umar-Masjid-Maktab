@@ -22,7 +22,6 @@ import com.example.umarmasjid.data.networking.dto.PaymentDto
 import com.example.umarmasjid.data.networking.dto.SoftDeletePayload
 import com.example.umarmasjid.data.networking.dto.StudentDto
 import com.example.umarmasjid.data.networking.dto.SyncChangeDto
-import com.example.umarmasjid.domain.repository.AuthRepository
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +29,6 @@ import javax.inject.Singleton
 @Singleton
 class SyncRepository @Inject constructor(
     private val supabaseRemoteDataSource: SupabaseRemoteDataSource,
-    private val authRepository: AuthRepository,
     private val studentDao: StudentDao,
     private val attendanceDao: AttendanceDao,
     private val paymentDao: PaymentDao,
@@ -45,11 +43,10 @@ class SyncRepository @Inject constructor(
     }
 
     suspend fun pullRemoteChanges() {
-        val teacherId = authRepository.teacherId
         val lastVersion = syncCursorDao.getLastVersion()
 
         if (lastVersion == null) {
-            initialSync(teacherId)
+            initialSync()
         } else {
             incrementalSync(lastVersion)
         }
@@ -204,14 +201,12 @@ class SyncRepository @Inject constructor(
         }
     }
 
-    suspend fun initialSync(teacherId: String) {
+    suspend fun initialSync() {
         val initialVersion = supabaseRemoteDataSource.getCurrentSyncVersion()
         println("SYNC_REPO() initialVersion $initialVersion")
 
-        val students = supabaseRemoteDataSource.getByColumn<StudentDto>(
-            tableName = STUDENTS_TABLE,
-            columnName = TEACHER_ID_COLUMN,
-            value = teacherId
+        val students = supabaseRemoteDataSource.getAll<StudentDto>(
+            tableName = STUDENTS_TABLE
         )
 
         val attendances = supabaseRemoteDataSource.getAll<AttendanceDto>(
@@ -462,6 +457,5 @@ class SyncRepository @Inject constructor(
 
         // Supabase column names
         const val ID_COLUMN = "id"
-        const val TEACHER_ID_COLUMN = "teacher_id"
     }
 }

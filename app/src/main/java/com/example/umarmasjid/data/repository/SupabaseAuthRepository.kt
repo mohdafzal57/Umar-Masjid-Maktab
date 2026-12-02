@@ -78,10 +78,6 @@ class SupabaseAuthRepository @Inject constructor(
                 }
             }
 
-    override val teacherId: String
-        get() = auth.currentUserOrNull()?.id
-            ?: throw IllegalStateException("User not logged in")
-
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {

@@ -46,7 +46,6 @@ private fun EnrolledPreview() {
             name = "Md Afzal",
             phoneNumber = "12345",
             enrollmentDate = LocalDate.now(),
-            teacherId = "",
             createdAt = 12312,
             updatedAt = 234234,
         ),
@@ -64,8 +63,6 @@ fun EnrolledStudent(
     onDelete: () -> Unit = {},
     navigateToPayment: () -> Unit,
 ) {
-    val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -151,8 +148,13 @@ fun EnrolledStudent(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(6.dp))
+                    val formatter = java.time.format.DateTimeFormatter.ofPattern(
+                        "MMM dd, yyyy", 
+                        androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)
+                    )
+                    val formattedDate = student.enrollmentDate.format(formatter)
                     Text(
-                        text = "Enrolled: ${dateFormat.format(student.enrollmentDate)}",
+                        text = "Enrolled: $formattedDate",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

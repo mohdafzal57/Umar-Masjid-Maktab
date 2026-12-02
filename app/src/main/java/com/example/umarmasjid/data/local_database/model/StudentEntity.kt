@@ -2,24 +2,17 @@ package com.example.umarmasjid.data.local_database.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.LocalDate
 import java.util.UUID
 
 @Entity(
-    tableName = "students",
-    indices = [
-        Index(value = ["teacher_id"])
-    ]
+    tableName = "students"
 )
 data class StudentEntity(
 
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
-
-    @ColumnInfo(name = "teacher_id")
-    val teacherId: String,
 
     @ColumnInfo(name = "name")
     val name: String,

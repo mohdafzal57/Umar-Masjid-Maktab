@@ -25,7 +25,7 @@ import com.example.umarmasjid.data.local_database.model.SyncOperationEntity
         SyncCursorEntity::class,
         PrayerTimesEntity::class,
     ],
-    version = 4
+    version = 5
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
