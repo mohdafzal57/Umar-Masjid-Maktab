@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
-import com.example.umarmasjid.data.sync.AppSyncObserver
+import com.example.umarmasjid.core.data.sync.AppSyncObserver
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

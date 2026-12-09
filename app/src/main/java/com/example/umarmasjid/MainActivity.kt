@@ -33,8 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.umarmasjid.app.UmarMasjidRoot
-import com.example.umarmasjid.ui.theme.UmarMasjidTheme
-import com.example.umarmasjid.util.isSystemInDarkTheme
+import com.example.umarmasjid.core.designsystem.theme.UmarMasjidTheme
+import com.example.umarmasjid.core.common.isSystemInDarkTheme
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        intent?.let(viewModel::handleIntent)
+        intent?.data?.toString()?.let(viewModel::handleDeepLink)
 
         var themeSettings by mutableStateOf(
             ThemeSettings(
@@ -168,7 +168,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        viewModel.handleIntent(intent)
+        viewModel.handleDeepLink(intent.data?.toString())
     }
 
     private fun requestLocation(

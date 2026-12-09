@@ -9,8 +9,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.umarmasjid.di.PrayerSettingsDataStore
-import com.example.umarmasjid.domain.model.PrayerSettings
+import com.example.umarmasjid.app.di.PrayerSettingsDataStore
+import com.example.umarmasjid.core.domain.model.PrayerSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject

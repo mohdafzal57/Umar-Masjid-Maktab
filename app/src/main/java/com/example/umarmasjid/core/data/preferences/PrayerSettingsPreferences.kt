@@ -1,6 +1,6 @@
 package com.example.umarmasjid.core.data.preferences
 
-import com.example.umarmasjid.domain.model.PrayerSettings
+import com.example.umarmasjid.core.domain.model.PrayerSettings
 import kotlinx.coroutines.flow.Flow
 
 interface PrayerSettingsPreferences {

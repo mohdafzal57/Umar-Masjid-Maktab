@@ -1,14 +1,13 @@
 package com.example.umarmasjid
 
-import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.umarmasjid.core.data.preferences.DarkThemeConfig
 import com.example.umarmasjid.core.data.preferences.PrayerSettingsPreferences
 import com.example.umarmasjid.core.data.preferences.SystemSettingsPreferences
-import com.example.umarmasjid.domain.repository.AuthRepository
-import com.example.umarmasjid.domain.repository.AuthState
-import com.example.umarmasjid.domain.repository.LocationRepository
+import com.example.umarmasjid.core.domain.repository.AuthRepository
+import com.example.umarmasjid.core.domain.repository.AuthState
+import com.example.umarmasjid.core.domain.repository.LocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 
 @HiltViewModel
@@ -46,12 +46,12 @@ class MainActivityViewModel @Inject constructor(
         )
 
 
-    fun handleIntent(intent: Intent) {
-        val uri = intent.data ?: return
+    fun handleDeepLink(deepLink: String?) {
+        val uri = deepLink?.let { runCatching { URI.create(it) }.getOrNull() } ?: return
         if (uri.scheme != "umarmasjid" || uri.host != "auth") return
 
         viewModelScope.launch {
-            authRepository.handleDeeplink(intent)
+            authRepository.handleDeeplink(deepLink)
         }
     }
 
