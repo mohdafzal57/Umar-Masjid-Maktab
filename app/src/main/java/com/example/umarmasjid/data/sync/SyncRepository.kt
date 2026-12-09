@@ -22,6 +22,7 @@ import com.example.umarmasjid.data.networking.dto.PaymentDto
 import com.example.umarmasjid.data.networking.dto.SoftDeletePayload
 import com.example.umarmasjid.data.networking.dto.StudentDto
 import com.example.umarmasjid.data.networking.dto.SyncChangeDto
+import com.example.umarmasjid.data.repository.SupabaseAuthRepository
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,6 +36,7 @@ class SyncRepository @Inject constructor(
     private val syncCursorDao: SyncCursorDao,
     private val appDatabase: AppDatabase,
     private val syncDao: SyncOperationDao,
+    private val authRepository: SupabaseAuthRepository
 ) {
     suspend fun sync() {
         println("SYNC_REPO: sync()")
@@ -302,6 +304,7 @@ class SyncRepository @Inject constructor(
     }
 
     private suspend fun syncStudents(op: List<SyncOperationEntity>) {
+        val teacherId: String = authRepository.getTeacherId() ?: return
         val upsertOps = op.filter {
             it.operation in listOf(SyncOperationType.INSERT, SyncOperationType.UPDATE)
         }
@@ -311,7 +314,7 @@ class SyncRepository @Inject constructor(
             val studentIds = upsertOps.map { it.entityId }
             val students: List<StudentDto> = studentDao
                 .getStudentEntitiesByIds(studentIds)
-                .map { it.toDto() }
+                .map { it.toDto(teacherId) }
 
             if (students.isNotEmpty()) {
                 // Upsert a List of DTOs in ONE network call

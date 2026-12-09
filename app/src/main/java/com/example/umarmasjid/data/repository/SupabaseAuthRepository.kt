@@ -55,6 +55,9 @@ class SupabaseAuthRepository @Inject constructor(
 
     private val auth: Auth get() = supabase.auth
 
+    fun getTeacherId(): String? =
+        auth.currentSessionOrNull()?.user?.id
+
     @OptIn(SupabaseExperimental::class)
     override val authEvents: Flow<AuthUiEvent> =
         auth.events

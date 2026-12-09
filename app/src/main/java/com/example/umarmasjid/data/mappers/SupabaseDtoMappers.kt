@@ -11,7 +11,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
-fun StudentEntity.toDto(): StudentDto {
+fun StudentEntity.toDto(teacherId: String): StudentDto {
     return StudentDto(
         id = id,
         name = name,
@@ -19,7 +19,8 @@ fun StudentEntity.toDto(): StudentDto {
         enrollmentDate = enrollmentDate.toString(), // Produces "YYYY-MM-DD"
         createdAt = Instant.ofEpochMilli(createdAt).toString(), // Produces ISO-8601 UTC
         updatedAt = Instant.ofEpochMilli(updatedAt).toString(),
-        deletedAt = deletedAt?.let { Instant.ofEpochMilli(it).toString() }
+        deletedAt = deletedAt?.let { Instant.ofEpochMilli(it).toString() },
+        teacherId = teacherId
     )
 }
 
