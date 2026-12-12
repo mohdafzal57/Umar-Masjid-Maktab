@@ -1,7 +1,7 @@
 package com.example.umarmasjid.core.domain.usecase
 
-import com.example.umarmasjid.core.data.sync.PrayerTimesSyncScheduler
-import com.example.umarmasjid.core.data.sync.SyncManager
+import com.example.umarmasjid.sync.coordinator.PrayerTimesSyncScheduler
+import com.example.umarmasjid.sync.coordinator.SyncManager
 import javax.inject.Inject
 
 class OnAuthenticatedSessionReady @Inject constructor(

@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.umarmasjid.core.data.local_database.model.AttendanceStatus
+import com.example.umarmasjid.core.database.entity.AttendanceStatus
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

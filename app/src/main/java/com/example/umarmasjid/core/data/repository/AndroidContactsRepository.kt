@@ -2,7 +2,7 @@ package com.example.umarmasjid.core.data.repository
 
 import android.content.Context
 import android.provider.ContactsContract
-import com.example.umarmasjid.core.domain.model.Contact
+import com.example.umarmasjid.core.model.Contact
 import com.example.umarmasjid.core.domain.repository.ContactsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers

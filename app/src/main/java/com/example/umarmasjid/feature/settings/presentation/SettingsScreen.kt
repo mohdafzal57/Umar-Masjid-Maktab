@@ -183,7 +183,7 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreenContent(
-    darkThemeConfig: com.example.umarmasjid.core.data.preferences.DarkThemeConfig,
+    darkThemeConfig: com.example.umarmasjid.core.datastore.DarkThemeConfig,
     uiState: SettingsUiState,
     importState: ImportUiState,
     showThemeDialog: Boolean,
@@ -195,7 +195,7 @@ fun SettingsScreenContent(
     onExportVcf: () -> Unit,
     onImportFromContacts: () -> Unit,
     onLogout: () -> Unit,
-    onThemeConfigSelected: (com.example.umarmasjid.core.data.preferences.DarkThemeConfig) -> Unit
+    onThemeConfigSelected: (com.example.umarmasjid.core.datastore.DarkThemeConfig) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -252,9 +252,9 @@ fun SettingsScreenContent(
             SettingsItem(
                 title = "Theme",
                 description = when (darkThemeConfig) {
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM -> "System default"
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT -> "Light"
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK -> "Dark"
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.FOLLOW_SYSTEM -> "System default"
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.LIGHT -> "Light"
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.DARK -> "Dark"
                 },
                 icon = Icons.Default.Palette,
                 onClick = { onShowThemeDialogChange(true) }
@@ -335,7 +335,7 @@ fun SettingsScreenContent(
 fun SettingsScreenContentPreview() {
     MaterialTheme {
         SettingsScreenContent(
-            darkThemeConfig = com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK,
+            darkThemeConfig = com.example.umarmasjid.core.datastore.DarkThemeConfig.DARK,
             uiState = SettingsUiState.Idle,
             importState = ImportUiState.Idle,
             showThemeDialog = false,
@@ -583,9 +583,9 @@ private fun saveDataToFile(context: Context, uri: Uri, content: String) {
 
 @Composable
 fun ThemeSelectionDialog(
-    currentConfig: com.example.umarmasjid.core.data.preferences.DarkThemeConfig,
+    currentConfig: com.example.umarmasjid.core.datastore.DarkThemeConfig,
     onDismiss: () -> Unit,
-    onConfigSelected: (com.example.umarmasjid.core.data.preferences.DarkThemeConfig) -> Unit
+    onConfigSelected: (com.example.umarmasjid.core.datastore.DarkThemeConfig) -> Unit
 ) {
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -603,9 +603,9 @@ fun ThemeSelectionDialog(
                 )
                 
                 val options = listOf(
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM to "System default",
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.LIGHT to "Light",
-                    com.example.umarmasjid.core.data.preferences.DarkThemeConfig.DARK to "Dark"
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.FOLLOW_SYSTEM to "System default",
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.LIGHT to "Light",
+                    com.example.umarmasjid.core.datastore.DarkThemeConfig.DARK to "Dark"
                 )
                 options.forEachIndexed { index, (config, title) ->
                     val isSelected = currentConfig == config

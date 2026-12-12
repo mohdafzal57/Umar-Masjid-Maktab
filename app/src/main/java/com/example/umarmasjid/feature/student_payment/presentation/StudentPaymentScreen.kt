@@ -92,8 +92,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.umarmasjid.core.data.local_database.model.PaymentEntity
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
+import com.example.umarmasjid.core.database.entity.PaymentEntity
+import com.example.umarmasjid.core.database.entity.StudentEntity
 import com.example.umarmasjid.app.navigation.LocalBackButtonVisibility
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter

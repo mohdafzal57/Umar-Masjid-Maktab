@@ -1,6 +1,6 @@
 package com.example.umarmasjid.feature.sync.presentation.mapper
 
-import com.example.umarmasjid.core.domain.model.SyncOperation
+import com.example.umarmasjid.core.model.SyncOperation
 import com.example.umarmasjid.feature.sync.presentation.model.SyncOperationUiModel
 import java.text.NumberFormat
 import java.text.SimpleDateFormat

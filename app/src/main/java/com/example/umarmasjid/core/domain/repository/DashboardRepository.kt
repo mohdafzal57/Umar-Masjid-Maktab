@@ -1,8 +1,8 @@
 package com.example.umarmasjid.core.domain.repository
 
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
-import com.example.umarmasjid.core.domain.model.AttendancePeriod
-import com.example.umarmasjid.core.domain.model.AttendancePoint
+import com.example.umarmasjid.core.database.entity.StudentEntity
+import com.example.umarmasjid.core.model.AttendancePeriod
+import com.example.umarmasjid.core.model.AttendancePoint
 import kotlinx.coroutines.flow.Flow
 
 interface DashboardRepository {

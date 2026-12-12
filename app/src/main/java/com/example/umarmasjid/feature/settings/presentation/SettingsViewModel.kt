@@ -23,7 +23,7 @@ class SettingsViewModel @Inject constructor(
     private val offlineFirstStudentRepository: StudentRepository,
     private val authRepository: AuthRepository,
     private val contactsRepository: ContactsRepository,
-    private val systemSettingsPreferences: com.example.umarmasjid.core.data.preferences.SystemSettingsPreferences
+    private val systemSettingsPreferences: com.example.umarmasjid.core.datastore.SystemSettingsPreferences
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Idle)
@@ -37,10 +37,10 @@ class SettingsViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = com.example.umarmasjid.core.data.preferences.DarkThemeConfig.FOLLOW_SYSTEM
+            initialValue = com.example.umarmasjid.core.datastore.DarkThemeConfig.FOLLOW_SYSTEM
         )
 
-    fun setDarkThemeConfig(config: com.example.umarmasjid.core.data.preferences.DarkThemeConfig) {
+    fun setDarkThemeConfig(config: com.example.umarmasjid.core.datastore.DarkThemeConfig) {
         viewModelScope.launch {
             systemSettingsPreferences.setDarkThemeConfig(config)
         }

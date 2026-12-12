@@ -1,14 +1,14 @@
 package com.example.umarmasjid.core.data.repository
 
 import androidx.room.withTransaction
-import com.example.umarmasjid.core.data.local_database.AppDatabase
-import com.example.umarmasjid.core.data.local_database.dao.StudentDao
-import com.example.umarmasjid.core.data.local_database.dao.SyncEntityType
-import com.example.umarmasjid.core.data.local_database.dao.SyncOperationDao
-import com.example.umarmasjid.core.data.local_database.dao.SyncOperationType
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
-import com.example.umarmasjid.core.data.local_database.model.SyncOperationEntity
-import com.example.umarmasjid.core.data.sync.SyncManager
+import com.example.umarmasjid.core.database.AppDatabase
+import com.example.umarmasjid.core.database.dao.StudentDao
+import com.example.umarmasjid.core.database.dao.SyncEntityType
+import com.example.umarmasjid.core.database.dao.SyncOperationDao
+import com.example.umarmasjid.core.database.dao.SyncOperationType
+import com.example.umarmasjid.core.database.entity.StudentEntity
+import com.example.umarmasjid.core.database.entity.SyncOperationEntity
+import com.example.umarmasjid.sync.coordinator.SyncManager
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.util.UUID

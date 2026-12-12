@@ -1,8 +1,8 @@
 package com.example.umarmasjid.core.data.repository
 
-import com.example.umarmasjid.core.data.location.LocationClient
-import com.example.umarmasjid.core.data.preferences.PrayerSettingsPreferences
-import com.example.umarmasjid.core.data.sync.PrayerTimesSyncScheduler
+import com.example.umarmasjid.core.location.LocationClient
+import com.example.umarmasjid.core.datastore.PrayerSettingsPreferences
+import com.example.umarmasjid.sync.coordinator.PrayerTimesSyncScheduler
 import com.example.umarmasjid.core.domain.repository.LocationRepository
 import javax.inject.Inject
 import javax.inject.Singleton

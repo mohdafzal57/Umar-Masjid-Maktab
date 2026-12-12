@@ -1,6 +1,6 @@
 package com.example.umarmasjid.core.domain.repository
 
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
+import com.example.umarmasjid.core.database.entity.StudentEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 

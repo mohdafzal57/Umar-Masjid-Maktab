@@ -28,11 +28,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
-import com.example.umarmasjid.feature.students.presentation.StudentEvent
-import com.example.umarmasjid.feature.students.presentation.components.AddStudentBottomSheet
-import com.example.umarmasjid.feature.students.presentation.components.ArtCraftStudentItem
-import com.example.umarmasjid.feature.students.presentation.components.StudentMenuAction
+import com.example.umarmasjid.core.database.entity.StudentEntity
+import com.example.umarmasjid.feature.student.presentation.StudentEvent
+import com.example.umarmasjid.feature.student.presentation.components.AddStudentBottomSheet
+import com.example.umarmasjid.feature.student.presentation.components.ArtCraftStudentItem
+import com.example.umarmasjid.feature.student.presentation.components.StudentMenuAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

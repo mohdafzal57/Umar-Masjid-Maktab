@@ -2,7 +2,7 @@ package com.example.umarmasjid.feature.sync.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.core.data.sync.SyncManager
+import com.example.umarmasjid.sync.coordinator.SyncManager
 import com.example.umarmasjid.core.domain.repository.SyncActivityRepository
 import com.example.umarmasjid.feature.sync.presentation.mapper.SyncOperationMapper
 import com.example.umarmasjid.feature.sync.presentation.model.SyncOperationUiModel

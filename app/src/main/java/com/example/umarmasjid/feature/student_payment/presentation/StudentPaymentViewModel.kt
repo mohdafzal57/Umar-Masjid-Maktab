@@ -2,8 +2,8 @@ package com.example.umarmasjid.feature.student_payment.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.core.data.local_database.model.PaymentEntity
-import com.example.umarmasjid.core.data.local_database.model.StudentEntity
+import com.example.umarmasjid.core.database.entity.PaymentEntity
+import com.example.umarmasjid.core.database.entity.StudentEntity
 import com.example.umarmasjid.core.domain.repository.PaymentRepository
 import com.example.umarmasjid.core.domain.repository.StudentRepository
 import dagger.assisted.Assisted

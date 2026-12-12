@@ -1,7 +1,7 @@
 package com.example.umarmasjid.feature.home.presentation
 
 import androidx.compose.runtime.Immutable
-import com.example.umarmasjid.core.data.preferences.DarkThemeConfig
+import com.example.umarmasjid.core.datastore.DarkThemeConfig
 import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter

@@ -3,7 +3,7 @@ package com.example.umarmasjid.feature.search.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.umarmasjid.core.domain.repository.StudentRepository
-import com.example.umarmasjid.feature.students.presentation.StudentEvent
+import com.example.umarmasjid.feature.student.presentation.StudentEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 data class SearchUiState(
     val query: String = "",
-    val results: List<com.example.umarmasjid.core.data.local_database.model.StudentEntity> = emptyList(),
+    val results: List<com.example.umarmasjid.core.database.entity.StudentEntity> = emptyList(),
 )
 
 @HiltViewModel

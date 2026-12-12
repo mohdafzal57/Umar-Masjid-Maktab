@@ -2,9 +2,9 @@ package com.example.umarmasjid.core.data.repository
 
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.example.umarmasjid.core.data.local_database.dao.SyncOperationDao
-import com.example.umarmasjid.core.domain.model.SyncActivitySnapshot
-import com.example.umarmasjid.core.domain.model.SyncOperation
+import com.example.umarmasjid.core.database.dao.SyncOperationDao
+import com.example.umarmasjid.core.model.SyncActivitySnapshot
+import com.example.umarmasjid.core.model.SyncOperation
 import com.example.umarmasjid.core.domain.repository.SyncActivityRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

@@ -1,6 +1,6 @@
 package com.example.umarmasjid.feature.home.presentation
 
-import com.example.umarmasjid.core.data.local_database.model.PrayerTimesEntity
+import com.example.umarmasjid.core.database.entity.PrayerTimesEntity
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

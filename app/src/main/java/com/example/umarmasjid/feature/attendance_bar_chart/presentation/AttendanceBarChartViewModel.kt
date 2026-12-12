@@ -2,9 +2,9 @@ package com.example.umarmasjid.feature.attendance_bar_chart.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.core.data.local_database.model.AttendanceEntity
+import com.example.umarmasjid.core.database.entity.AttendanceEntity
 import com.example.umarmasjid.core.domain.repository.AttendanceRepository
-import com.example.umarmasjid.core.common.DateUtils
+import com.example.umarmasjid.core.common.extensions.DateExt
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -19,8 +19,8 @@ class AttendanceBarChartViewModel @AssistedInject constructor(
     @Assisted val studentId: String,
 ) : ViewModel() {
 
-    private val startOfTheMonth = DateUtils.getCurrentMonthRange().first
-    private val startOfNextMonth = DateUtils.getCurrentMonthRange().second
+    private val startOfTheMonth = DateExt.getCurrentMonthRange().first
+    private val startOfNextMonth = DateExt.getCurrentMonthRange().second
 
     val uiState: StateFlow<List<AttendanceEntity>> =
         repository.getAttendanceForMonth(

@@ -19,7 +19,7 @@
         android:required="false" />
 
     <application
-        android:name=".UmarMasjidApplication"
+        android:name=".app.UmarMasjidApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -29,7 +29,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.UmarMasjid">
         <activity
-            android:name=".MainActivity"
+            android:name=".app.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:label="@string/app_name"
@@ -66,7 +66,7 @@
 
 
         <receiver
-            android:name=".glance.PrayerTimesWidgetReceiver"
+            android:name=".feature.prayerwidget.PrayerTimesWidgetReceiver"
             android:exported="false">
 
             <intent-filter>

@@ -2,8 +2,8 @@ package com.example.umarmasjid.feature.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.core.data.preferences.DarkThemeConfig
-import com.example.umarmasjid.core.data.preferences.SystemSettingsPreferences
+import com.example.umarmasjid.core.datastore.DarkThemeConfig
+import com.example.umarmasjid.core.datastore.SystemSettingsPreferences
 import com.example.umarmasjid.feature.home.domain.ObserveHomeDashboardUseCase
 import com.example.umarmasjid.feature.home.domain.ObserveTodayPrayerUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel

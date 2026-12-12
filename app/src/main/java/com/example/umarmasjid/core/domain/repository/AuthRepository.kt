@@ -1,7 +1,7 @@
 package com.example.umarmasjid.core.domain.repository
 
-import com.example.umarmasjid.core.domain.util.EmptyResult
-import com.example.umarmasjid.core.domain.util.SupabaseAuthError
+import com.example.umarmasjid.core.common.result.EmptyResult
+import com.example.umarmasjid.core.common.result.SupabaseAuthError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 

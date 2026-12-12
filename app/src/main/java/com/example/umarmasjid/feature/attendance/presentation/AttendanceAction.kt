@@ -1,6 +1,6 @@
 package com.example.umarmasjid.feature.attendance.presentation
 
-import com.example.umarmasjid.core.data.local_database.model.StudentAttendance
+import com.example.umarmasjid.core.database.entity.StudentAttendance
 import java.time.LocalDate
 
 sealed interface AttendanceAction {

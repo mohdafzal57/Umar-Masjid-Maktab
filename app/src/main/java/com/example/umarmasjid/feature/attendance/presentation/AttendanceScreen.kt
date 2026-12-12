@@ -35,8 +35,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.umarmasjid.core.data.local_database.model.AttendanceStatus
-import com.example.umarmasjid.core.data.local_database.model.StudentAttendance
+import com.example.umarmasjid.core.database.entity.AttendanceStatus
+import com.example.umarmasjid.core.database.entity.StudentAttendance
 import com.example.umarmasjid.feature.attendance.presentation.components.AttendanceTopBar
 import com.example.umarmasjid.core.designsystem.theme.LocalIsDarkTheme
 import com.example.umarmasjid.core.designsystem.theme.UmarMasjidTheme

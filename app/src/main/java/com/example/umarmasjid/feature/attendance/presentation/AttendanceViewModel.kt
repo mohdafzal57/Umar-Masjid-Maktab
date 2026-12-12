@@ -2,8 +2,8 @@ package com.example.umarmasjid.feature.attendance.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.umarmasjid.core.data.local_database.model.AttendanceStatus
-import com.example.umarmasjid.core.data.local_database.model.StudentAttendance
+import com.example.umarmasjid.core.database.entity.AttendanceStatus
+import com.example.umarmasjid.core.database.entity.StudentAttendance
 import com.example.umarmasjid.core.domain.repository.AttendanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

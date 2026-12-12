@@ -1,7 +1,7 @@
 package com.example.umarmasjid.core.domain.repository
 
-import com.example.umarmasjid.core.data.local_database.model.PaymentEntity
-import com.example.umarmasjid.core.data.local_database.model.StudentWithPayment
+import com.example.umarmasjid.core.database.entity.PaymentEntity
+import com.example.umarmasjid.core.database.entity.StudentWithPayment
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 

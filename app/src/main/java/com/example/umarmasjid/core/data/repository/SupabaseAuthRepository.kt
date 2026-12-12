@@ -3,15 +3,15 @@ package com.example.umarmasjid.core.data.repository
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import com.example.umarmasjid.core.data.networking.safeAuthCall
-import com.example.umarmasjid.core.data.preferences.SystemSettingsPreferences
-import com.example.umarmasjid.core.domain.util.EmptyResult
-import com.example.umarmasjid.core.domain.util.Result
-import com.example.umarmasjid.core.domain.util.SupabaseAuthError
-import com.example.umarmasjid.core.domain.util.onSuccess
-import com.example.umarmasjid.core.data.local_database.AppDatabase
-import com.example.umarmasjid.core.data.sync.PrayerTimesSyncScheduler
-import com.example.umarmasjid.core.data.sync.SyncManager
+import com.example.umarmasjid.core.network.supabase.safeSupabaseAuthCall
+import com.example.umarmasjid.core.datastore.SystemSettingsPreferences
+import com.example.umarmasjid.core.common.result.EmptyResult
+import com.example.umarmasjid.core.common.result.Result
+import com.example.umarmasjid.core.common.result.SupabaseAuthError
+import com.example.umarmasjid.core.common.result.onSuccess
+import com.example.umarmasjid.core.database.AppDatabase
+import com.example.umarmasjid.sync.coordinator.PrayerTimesSyncScheduler
+import com.example.umarmasjid.sync.coordinator.SyncManager
 import com.example.umarmasjid.core.domain.repository.AuthRepository
 import com.example.umarmasjid.core.domain.repository.AuthState
 import com.example.umarmasjid.core.domain.repository.AuthUiEvent
@@ -131,7 +131,7 @@ class SupabaseAuthRepository @Inject constructor(
 
 
     override suspend fun login(email: String, password: String): EmptyResult<SupabaseAuthError> {
-        return safeAuthCall {
+        return safeSupabaseAuthCall {
             auth.signInWith(Email) {
                 this.email = email
                 this.password = password
@@ -140,7 +140,7 @@ class SupabaseAuthRepository @Inject constructor(
     }
 
     override suspend fun signUp(email: String, password: String): EmptyResult<SupabaseAuthError> {
-        return safeAuthCall {
+        return safeSupabaseAuthCall {
             auth.signUpWith(Email) {
                 this.email = email
                 this.password = password
@@ -149,7 +149,7 @@ class SupabaseAuthRepository @Inject constructor(
     }
 
     override suspend fun resetPassword(email: String): EmptyResult<SupabaseAuthError> {
-        return safeAuthCall {
+        return safeSupabaseAuthCall {
             auth.resetPasswordForEmail(
                 email = email,
                 redirectUrl = "umarmasjid://auth/callback"
@@ -161,7 +161,7 @@ class SupabaseAuthRepository @Inject constructor(
         if (!_isPasswordRecovery.value) {
             return Result.Error(SupabaseAuthError.InvalidSession)
         }
-        return safeAuthCall {
+        return safeSupabaseAuthCall {
             auth.updateUser {
                 password = newPassword
             }

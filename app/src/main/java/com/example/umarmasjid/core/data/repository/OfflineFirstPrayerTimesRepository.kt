@@ -1,9 +1,9 @@
 package com.example.umarmasjid.core.data.repository
 
-import com.example.umarmasjid.core.data.preferences.PrayerSettingsPreferences
-import com.example.umarmasjid.core.domain.util.onSuccess
-import com.example.umarmasjid.core.data.local_database.model.PrayerTimesEntity
-import com.example.umarmasjid.core.data.mappers.toEntity
+import com.example.umarmasjid.core.datastore.PrayerSettingsPreferences
+import com.example.umarmasjid.core.common.result.onSuccess
+import com.example.umarmasjid.core.database.entity.PrayerTimesEntity
+import com.example.umarmasjid.core.data.mapper.toEntity
 import com.example.umarmasjid.core.domain.repository.PrayerTimesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
