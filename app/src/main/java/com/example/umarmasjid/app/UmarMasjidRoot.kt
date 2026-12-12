@@ -22,14 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.umarmasjid.domain.repository.AuthState
-import com.example.umarmasjid.navigation.AuthenticationRoute
-import com.example.umarmasjid.navigation.ConnectedRoute
-import com.example.umarmasjid.navigation.TOP_LEVEL_NAV_ITEMS
-import com.example.umarmasjid.navigation.UmarMasjidNavigationSuiteScaffold
-import com.example.umarmasjid.navigation.UmarMasjidNavigator
-import com.example.umarmasjid.navigation.rememberUmarMasjidNavigationState
-import com.example.umarmasjid.navigation.rootSection
+import com.example.umarmasjid.core.domain.repository.AuthState
+import com.example.umarmasjid.app.navigation.AuthenticationRoute
+import com.example.umarmasjid.app.navigation.ConnectedRoute
+import com.example.umarmasjid.app.navigation.TOP_LEVEL_NAV_ITEMS
+import com.example.umarmasjid.app.navigation.UmarMasjidNavigationSuiteScaffold
+import com.example.umarmasjid.app.navigation.UmarMasjidNavigator
+import com.example.umarmasjid.app.navigation.rememberUmarMasjidNavigationState
+import com.example.umarmasjid.app.navigation.rootSection
 
 @Composable
 fun UmarMasjidRoot(

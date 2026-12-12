@@ -1,0 +1,83 @@
+# Umar Masjid
+
+Umar Masjid (Umar Maktab) is an Android app for organizing the daily work of a maktab. It brings student records, attendance, fee tracking, reports, and local prayer times together in one place.
+
+## Features
+
+- See a home dashboard with prayer times and student summaries.
+- Add and manage students.
+- Record daily attendance.
+- Track fee payments and dues.
+- View attendance and payment reports.
+- Search records and change app settings.
+- Keep local records available offline and sync changes in the background when a connection is available.
+- Show prayer times in the home screen widget.
+
+## Screenshot
+
+Here is the app's Home screen:
+
+![Umar Maktab home screen](docs/images/home-screen.png)
+
+## Get the project
+
+You need [Android Studio](https://developer.android.com/studio) with a compatible Android SDK. OpenJDK is included with Android Studio.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/mohdafzal57/Nizaam-e-Maktab.git
+cd Nizaam-e-Maktab
+```
+
+Then open the project folder in Android Studio and wait for Gradle sync to finish.
+
+## Configure the app
+
+The app reads its private settings from a `local.properties` file in the project root. Android Studio usually creates this file for the Android SDK path. Keep any existing `sdk.dir` line, then add the settings below:
+
+```properties
+BASE_URL=https://api.aladhan.com/v1/
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_KEY=your-supabase-publishable-or-anon-key
+
+RELEASE_STORE_FILE=release.keystore
+RELEASE_STORE_PASSWORD=debug-only
+RELEASE_KEY_ALIAS=debug-only
+RELEASE_KEY_PASSWORD=debug-only
+```
+
+Replace the Supabase values with credentials from the backend used by your team. The placeholder release signing values are only for configuring a local debug build; use your real keystore details when creating a signed release. Keep `local.properties` and signing credentials private. This file is ignored by Git.
+
+## Build and run
+
+In Android Studio, choose the `app` run configuration and press **Run**. You can also build a debug APK from a terminal:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+To install and launch it from Android Studio, connect an Android phone with USB debugging enabled or start an emulator first.
+
+## Run tests
+
+Run the local unit tests:
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Run the Android instrumented tests on a connected phone or emulator:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest
+```
+
+## How the project is organized
+
+This repository is a single Android app module (`:app`). The code is grouped by responsibility:
+
+- `app/` contains the app entry point and top-level navigation.
+- `core/` contains shared models, database, network, preferences, and repository code.
+- `feature/` contains the screens for attendance, authentication, home, payments, reports, students, and settings.
+- `sync/` contains background sync coordination. The WorkManager worker classes stay in their existing package so Android can restore already scheduled work after an app update.
