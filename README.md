@@ -13,11 +13,15 @@ Umar Masjid (Umar Maktab) is an Android app for organizing the daily work of a m
 - Keep local records available offline and sync changes in the background when a connection is available.
 - Show prayer times in the home screen widget.
 
-## Screenshot
+## Screenshots
 
-Here is the app's Home screen:
+| Home dashboard | Attendance overview |
+| --- | --- |
+| <img src="docs/images/home-screen.png" alt="Umar Maktab home dashboard" width="320"> | <img src="docs/images/attendance-overview.png" alt="Attendance summary" width="320"> |
 
-![Umar Maktab home screen](docs/images/home-screen.png)
+| Reports | Prayer-times widget |
+| --- | --- |
+| <img src="docs/images/report-overview.png" alt="Attendance and fee reports" width="320"> | <img src="docs/images/prayer-times-widget.png" alt="Sunrise and sunset home screen widget" width="320"> |
 
 ## Get the project
 
