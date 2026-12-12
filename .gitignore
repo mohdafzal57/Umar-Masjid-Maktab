@@ -1,20 +1,26 @@
 *.iml
 .gradle
-/local.properties
+.kotlin/
+local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
 .DS_Store
-/build
+build/
 /captures
 .externalNativeBuild
 .cxx
-local.properties
 
+# Release & Signing files
 /app/release/
 *.apk
 *.aab
-.idea/deploymentTargetSelector.xml
+*.jks
+*.keystore
+
+# Logs
+*.log
