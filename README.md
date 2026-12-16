@@ -13,6 +13,19 @@ Umar Masjid (Umar Maktab) is an Android app for organizing the daily work of a m
 - Keep local records available offline and sync changes in the background when a connection is available.
 - Show prayer times in the home screen widget.
 
+## Learn about the Supabase backend
+
+New to Supabase or databases? Follow these resources in order:
+
+1. **Understand the setup:** Read [SUPABASE.md](SUPABASE.md), starting with [how the backend fits into the app](SUPABASE.md#2-how-the-backend-fits-into-the-application). It explains the tables, relationships, offline sync, and security in beginner-friendly steps.
+2. **Set up a new backend:** Follow the guide's [project setup](SUPABASE.md#4-create-a-supabase-project), [database script instructions](SUPABASE.md#5-run-the-database-setup-script), and [verification steps](SUPABASE.md#11-verify-the-setup).
+3. **Explore the source of truth:** Open [supabase-schema.sql](supabase-schema.sql) to see the SQL that creates the tables, indexes, triggers, sync functions, and security policies described in the guide.
+4. **Connect the app:** Use the guide's [Android configuration instructions](SUPABASE.md#12-connect-the-android-application) before adding the Supabase values to `local.properties` below.
+
+The SQL file is intended for a **new Supabase project**, not as an upgrade script for an existing database. Read the guide before running it.
+
+---
+
 ## Screenshots
 
 | Home dashboard | Attendance overview |
@@ -30,8 +43,8 @@ You need [Android Studio](https://developer.android.com/studio) with a compatibl
 Clone the repository:
 
 ```bash
-git clone https://github.com/mohdafzal57/Nizaam-e-Maktab.git
-cd Nizaam-e-Maktab
+https://github.com/mohdafzal57/Umar-Masjid-Maktab.git
+cd Umar-Masjid-Maktab
 ```
 
 Then open the project folder in Android Studio and wait for Gradle sync to finish.
